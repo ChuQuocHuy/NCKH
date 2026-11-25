@@ -1,0 +1,30 @@
+{
+  "project_root": "E:\\Mo_Hinh_Train\\01_code",
+  "source_root": "E:\\Mo_Hinh_Train",
+  "workspace_layout": {
+    "code_dir": "E:\\Mo_Hinh_Train\\01_code",
+    "test_dir": "E:\\Mo_Hinh_Train\\02_test",
+    "user_dir": "E:\\Mo_Hinh_Train\\03_user",
+    "dataset_dir": "E:\\Mo_Hinh_Train\\04_datasets"
+  },
+  "device": "cpu",
+  "threads": 4,
+  "training_enabled": false,
+  "dataset_materialization_enabled": false,
+  "external_pretrained_allowed": false,
+  "selected_model": "E:\\Mo_Hinh_Train\\01_code\\models\\selected_5behaviors_20261022.pt",
+  "selected_sha256": "3235b05ad368a4b9186a54327d079afb554fed700f96e46c6ecfc6fbb295c712",
+  "workers": 0,
+  "amp": false,
+  "inference": {
+    "imgsz": 416,
+    "conf": 0.45,
+    "iou": 0.7,
+    "max_det": 300
+  },
+  "historical_validation_roots_metadata": [
+    "../04_datasets/raw/smart_invigilator_v4/valid/images",
+    "../04_datasets/raw/smart_invigilator_v4/test/images"
+  ],
+  "historical_catalog_config": "config/history_catalog.json"
+}

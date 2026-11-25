@@ -1,0 +1,4 @@
+# Optional for data-only installs: desktop editor, no camera required.
+-r requirements-data.txt
+numpy==2.5.4
+opencv-python==5.0.0.93

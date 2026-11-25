@@ -1,0 +1,6 @@
+E:/Mo_Hinh_Train/bo_du_lieu_sach_5_nhan/ghep_V3_20261019_151016_UTC/dataset/diagnostic/images/CCTV-S5A1.jpg
+E:/Mo_Hinh_Train/bo_du_lieu_sach_5_nhan/ghep_V3_20261019_151016_UTC/dataset/diagnostic/images/CCTV-S5A2.jpg
+E:/Mo_Hinh_Train/bo_du_lieu_sach_5_nhan/ghep_V3_20261019_151016_UTC/dataset/diagnostic/images/CCTV-S5A3.jpg
+E:/Mo_Hinh_Train/bo_du_lieu_sach_5_nhan/ghep_V3_20261019_151016_UTC/dataset/diagnostic/images/CCTV-S5A4.jpg
+E:/Mo_Hinh_Train/bo_du_lieu_sach_5_nhan/ghep_V3_20261019_151016_UTC/dataset/diagnostic/images/CCTV-S5A5.jpg
+E:/Mo_Hinh_Train/bo_du_lieu_sach_5_nhan/ghep_V3_20261019_151016_UTC/dataset/diagnostic/images/CCTV-S5A6.jpg

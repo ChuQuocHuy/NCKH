@@ -1,0 +1,5 @@
+# Full existing five-behavior CPU project. Use the pinned Windows lock.
+-r requirements-review-gui.txt
+torch==2.14.1
+torchvision==0.29.1
+ultralytics==8.4.175

@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 5
+names: ['backwardMove', 'correctPosture', 'leftSideMove', 'passingNotes', 'rightSideMove']
+
+roboflow:
+  workspace: daffodil-international-university-vfyjm
+  project: smart-invigilator
+  version: 4
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/daffodil-international-university-vfyjm/smart-invigilator/dataset/4

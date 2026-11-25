@@ -1,0 +1,25 @@
+{
+  "epochs_max": null,
+  "patience": null,
+  "device": "cpu",
+  "imgsz": 416,
+  "batch": 4,
+  "workers": 0,
+  "cache": false,
+  "amp": false,
+  "pretrained_external": false,
+  "fliplr": 0.0,
+  "flipud": 0.0,
+  "mosaic": 0.0,
+  "mixup": 0.0,
+  "resume": false,
+  "required_before_enable": [
+    "new dataset reviewed and frozen",
+    "scene/person/session separation",
+    "no old/new validation/test in train",
+    "checkpoint exposure lineage review",
+    "untouched final test covering five classes",
+    "user-approved epochs and training execution"
+  ],
+  "execution_policy": "Only config/project.json owns the execution gate; CLI training remains locked in this phase."
+}

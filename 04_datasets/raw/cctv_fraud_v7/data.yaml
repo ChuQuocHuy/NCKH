@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 6
+names: ['BackwardMove', 'ForwardMove', 'LeftSideMove', 'RightSideMove', 'Stand', 'correct posture']
+
+roboflow:
+  workspace: daffodil-international-university-8plfu
+  project: cctv-fraud-detection
+  version: 7
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/daffodil-international-university-8plfu/cctv-fraud-detection/dataset/7

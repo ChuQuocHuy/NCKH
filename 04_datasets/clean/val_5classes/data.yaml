@@ -1,0 +1,10 @@
+path: E:\Mo_Hinh_Train\04_datasets\clean\val_5classes
+train: null
+val: E:\Mo_Hinh_Train\04_datasets\clean\val_5classes\val.txt
+names:
+  0: backwardMove
+  1: correctPosture
+  2: leftSideMove
+  3: passingNotes
+  4: rightSideMove
+nc: 5

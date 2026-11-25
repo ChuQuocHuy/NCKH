@@ -1,0 +1,42 @@
+{
+  "original_yaml": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\data_V3_train_AP_val.yaml",
+  "original_list": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\val_AIProctor.txt",
+  "yaml_sha256": "ca9225070a0dcaf47810705b610d4730da23df210826a7b96695dc903bdd782a",
+  "list_sha256": "229e0eb561d34d4a98cdf5259138c824c21002cb7d0ba213ef21b3d544c17320",
+  "evaluation_yaml": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\data.yaml",
+  "manifest": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\manifest.json",
+  "images": 122,
+  "boxes_per_class": {
+    "3": 34,
+    "1": 44,
+    "0": 22,
+    "2": 60,
+    "4": 61
+  },
+  "configuration": {
+    "imgsz": 416,
+    "conf": 0.001,
+    "iou": 0.7,
+    "device": "cpu",
+    "batch": 4,
+    "workers": 0,
+    "split": "val",
+    "rect": true,
+    "half": false,
+    "augment": false,
+    "max_det": 300,
+    "plots": false,
+    "save_json": false,
+    "save_txt": false,
+    "cache": false,
+    "seed": 42,
+    "deterministic": true,
+    "verbose": false
+  },
+  "torch": "2.14.1+cpu",
+  "ultralytics": "8.4.175",
+  "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "cpu_threads": 4,
+  "scope": "model-selection validation, NOT independent test",
+  "rank_by": "mAP50_95 desc, mAP50 desc, recall desc; select best eligible without known train/val overlap"
+}

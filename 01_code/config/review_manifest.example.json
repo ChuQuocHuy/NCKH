@@ -1,0 +1,18 @@
+[
+  {
+    "image": "E:/DATASET_MOI/train/images/example.png",
+    "label": "E:/DATASET_MOI/train/labels/example.txt",
+    "dataset_id": "dataset_moi_v1",
+    "source_id": "phong_thi_mo_phong",
+    "session_id": "buoi_quay_001",
+    "group_id": "nhom_canh_001",
+    "scene_id": "canh_001",
+    "person_ids": [
+      "nguoi_001"
+    ],
+    "split": "train",
+    "original_role": "train_candidate",
+    "approved": false,
+    "training_accepted": false
+  }
+]

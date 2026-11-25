@@ -1,0 +1,4 @@
+# No optional package is installed by this file.
+# Data-only: add requirements-review-gui.txt for desktop bbox editing.
+# Full AI: requirements.txt. Extra export/tracking packages require a separate task.
+# Python interpreter, desktop GUI support, Windows codecs and model checkpoint are external assets.

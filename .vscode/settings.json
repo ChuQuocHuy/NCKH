@@ -1,0 +1,13 @@
+{
+  "files.exclude": {
+    "**/.venv": true,
+    "**/.cache": true,
+    "**/.runtime": true,
+    "**/.vscode": true,
+    "**/.gitignore": true,
+    "**/__pycache__": true,
+    "**/*.pyc": true,
+    "**/*.cache": true
+  },
+  "explorer.compactFolders": false
+}

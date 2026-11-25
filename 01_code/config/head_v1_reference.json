@@ -1,0 +1,14 @@
+{
+  "task": "head_direction_three_classes",
+  "names": [
+    "looking-back",
+    "looking-left",
+    "looking-right"
+  ],
+  "source": "E:\\Mo_Hinh_Train\\01_CODE\\legacy_runs\\train_head_v1\\weights\\best.pt",
+  "existing_copy": "E:\\Mo_Hinh_Train\\01_code\\models\\Head_V1.pt",
+  "sha256": "e5e98ecbe1050d30f06b1320640646072aa0a3ff6dff8b68b61a20608a6746cf",
+  "allowed_in_behavior_runtime": false,
+  "compared_to_five_behavior_models": false,
+  "action": "Kept separate; no move/delete of existing weights"
+}

@@ -1,0 +1,9 @@
+{
+  "width": 640,
+  "height": 480,
+  "ai_rest_seconds": 0.5,
+  "max_frame_age_seconds": 1.0,
+  "max_detection_age_seconds": 1.0,
+  "disconnect_timeout_seconds": 5.0,
+  "mirror_preview": false
+}

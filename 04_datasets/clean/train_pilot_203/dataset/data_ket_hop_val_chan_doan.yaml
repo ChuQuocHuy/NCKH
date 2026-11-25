@@ -1,0 +1,11 @@
+# Combined training pool. Validation is diagnostic ONLY, missing classes 0/3/4; not a five-class evaluation.
+path: E:/Mo_Hinh_Train/bo_du_lieu_sach_5_nhan/ghep_V3_20261019_151016_UTC/dataset
+train: train_ket_hop.txt
+val: diagnostic_CCTV.txt
+nc: 5
+names:
+  0: backwardMove
+  1: correctPosture
+  2: leftSideMove
+  3: passingNotes
+  4: rightSideMove

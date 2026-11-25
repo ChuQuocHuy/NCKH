@@ -1,0 +1,1222 @@
+[
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\AP-AP05-03.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\AP-AP05-03.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\AP-AP05-03.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\AP-AP05-03.txt",
+    "image_sha256": "c52d34b9c842b16831b4dd13e1c120126b46df554d356a63efa976c66fdc7578",
+    "label_sha256": "84eb8039989b8d5bf31de9eb42eaaaf102cf8046867936784f69f1adab87dce8",
+    "reference_id": "AP-AP05-03",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\valid\\images\\IMG_0965_JPG.rf.7c8807f5b85c6e3422d6243ad0e71a9c.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\AP-AP05-04.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\AP-AP05-04.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\AP-AP05-04.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\AP-AP05-04.txt",
+    "image_sha256": "88ae527184377e1bbb25c9de9ea1b11c609fa6f669b52102ab7965d2063d822d",
+    "label_sha256": "349f0bdb45716aa0d63e3d0e69242f29a92ed482b563cd5f1bb0d9e9ad647b6f",
+    "reference_id": "AP-AP05-04",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6920_JPG.rf.a22e8a57def5c4602e51a8aac18cd228.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\AP-EX5-02.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\AP-EX5-02.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\AP-EX5-02.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\AP-EX5-02.txt",
+    "image_sha256": "228b3e0042467767eec072d802c4bc6faf4035e339a4d8b9c894e2c3a8591d76",
+    "label_sha256": "696b09eb79bc76096d178809d83fb19fe4e1916f904c220cd23d5e983f8a9637",
+    "reference_id": "AP-EX5-02",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6844_JPG.rf.a6231e51fb393ad99183f8aada14712c.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\AP-AP07-05.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\AP-AP07-05.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\AP-AP07-05.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\AP-AP07-05.txt",
+    "image_sha256": "cf72e3aba9af370390cc73bd16bcd5bc4bc05bebc0971afbc10b7fa43782e52a",
+    "label_sha256": "07675c7769cad561ca2e76cfc289e58b337c2ed761f59260c7ed30a67b901f82",
+    "reference_id": "AP-AP07-05",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\0045_jpg.rf.01f20d7a6c7e31ea8a9495daff25e972.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\AP-PAIR7-03.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\AP-PAIR7-03.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\AP-PAIR7-03.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\AP-PAIR7-03.txt",
+    "image_sha256": "1c1ba6a24e0fa92313be5c99498fb5369e3c3c6b5c6576290081acf3f7ca0f49",
+    "label_sha256": "f104ec41979a5c8294144cb9e9073890a633618e04d8051764a834e1eb9f7cb1",
+    "reference_id": "AP-PAIR7-03",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\0040-3-_jpg.rf.0f274b50238f18b7b37b7f4b6ad3caa7.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\AP-PAIR7-04.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\AP-PAIR7-04.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\AP-PAIR7-04.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\AP-PAIR7-04.txt",
+    "image_sha256": "1bf13f2ddb66d0aa59859388a1a05a48a8b50b66e494b6ad911ea14242b111a4",
+    "label_sha256": "17e85b2987c8957f443c90ce321b0712f171026188bd2b7f2be79e1c9dbecd19",
+    "reference_id": "AP-PAIR7-04",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\0041-3-_jpg.rf.15bd40f3fabd8a603bf84c44134d40f8.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\AP-PAIR8-05.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\AP-PAIR8-05.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\AP-PAIR8-05.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\AP-PAIR8-05.txt",
+    "image_sha256": "47128047b2c3f884539304b1246e7f83622f2c214ff2d1030f5b6184d0f2fb36",
+    "label_sha256": "2c56539c57b41cd40f166becd40e12fba092c81c5c30dcc56df8f107ea30a5e9",
+    "reference_id": "AP-PAIR8-05",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\0015_jpg.rf.2072e86f04aecafbd2abfc8773a16158.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\AP-PAIR9-06.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\AP-PAIR9-06.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\AP-PAIR9-06.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\AP-PAIR9-06.txt",
+    "image_sha256": "8ca18a49e020350f1b6ba26b0db9e2879c94ae605d812743d71f7eec34b245b4",
+    "label_sha256": "d385964e86f2910b3f342544d90b376b6a391b21997e2cad710d41c74a8eb9d6",
+    "reference_id": "AP-PAIR9-06",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\0016-5-_jpg.rf.65cc1eb0922cef7ac17de72269146803.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\AP-AP09-03.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\AP-AP09-03.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\AP-AP09-03.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\AP-AP09-03.txt",
+    "image_sha256": "ec0263edb39fc629b9cf3b6159fe6da068dce1f5804e3d9e157342dc7a0116b5",
+    "label_sha256": "6415b4085ff1bf440c5e9cc540246328073b316565e31e36bc9ebd3a3a3928d4",
+    "reference_id": "AP-AP09-03",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\0020_jpg.rf.dabf7acf0d1f82dc06546f0236706705.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\AP-AP09-06.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\AP-AP09-06.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\AP-AP09-06.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\AP-AP09-06.txt",
+    "image_sha256": "3f6502e1f451d4a8d86361cbfe4ecadc0ccffc9444dfa99c13140f9277fba893",
+    "label_sha256": "e15e3dec41067511a662c40d923e65bb3a37a17b3d7b5feca8106188c4a720ba",
+    "reference_id": "AP-AP09-06",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\0005_jpg.rf.3239ebba3677d80a9b25df7cf200304f.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\AP-PAIR9-05.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\AP-PAIR9-05.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\AP-PAIR9-05.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\AP-PAIR9-05.txt",
+    "image_sha256": "f689871f9f811696e07dd994443f0487cb11616a87a3edd25e6396f10b90748a",
+    "label_sha256": "ed02ae34b757d47a0f662f1af117bb1cd74658574fb27e69095a73174589b6d5",
+    "reference_id": "AP-PAIR9-05",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\0015-5-_jpg.rf.1e99cbb20d337074b54037fc3bfb7eff.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\AP-PAIR8-02.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\AP-PAIR8-02.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\AP-PAIR8-02.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\AP-PAIR8-02.txt",
+    "image_sha256": "6af9e2f23a40e82dc3951adb14090216c188ff05d7206dbd7a8ef2feaa6fb106",
+    "label_sha256": "c31ee0aacafd8b2d18068430b8024d7f96c53920f94f77e24ceda99bbcf87e1a",
+    "reference_id": "AP-PAIR8-02",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\0010_jpg.rf.a6b70ddfcb15ca63c0c4adfe7406f6a1.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R00409.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R00409.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R00409.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R00409.txt",
+    "image_sha256": "518f6f34666da50fcc45fb0591d80853606b338525a1a55193a503c6c4615833",
+    "label_sha256": "4cd623007324959a73e916787bc686a7b0082eb090adaa998d82c7ba693fbb73",
+    "reference_id": "R00409",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6131_JPG.rf.76b20f13881886a109e68e6c38ee3f5b.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R00416.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R00416.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R00416.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R00416.txt",
+    "image_sha256": "d6a97b9236b68a33d06f8fe9604c9123b77f1232902e685c253b6e6cb3937338",
+    "label_sha256": "cda420a10bbdacc3b2b699d86ced752c30ac3363c1a1cda031add173b7fe14ed",
+    "reference_id": "R00416",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6135_JPG.rf.7ffa50d7245270adb702a4b15c71416b.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R00433.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R00433.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R00433.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R00433.txt",
+    "image_sha256": "2225d1f7443ddb6eb12ebf4830c65b2394b1ab9ebc220640e246fc5cc57dd570",
+    "label_sha256": "09b15c623f53c727fd894aa68de9cd20ffdbbfc216e0f8369c58ec433e32685d",
+    "reference_id": "R00433",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6166_JPG.rf.db6cae9688585897e43cc4b8bdaa0033.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R00438.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R00438.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R00438.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R00438.txt",
+    "image_sha256": "6e7533bcf6753f3c1970cc22e1e3450e46c8e58fc9a6024abf23a2690fceeb85",
+    "label_sha256": "809726939a0e021e30b17fc54f5ac592982da71b9ff989bb72f7288363dacfba",
+    "reference_id": "R00438",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6170_JPG.rf.fa602de5adfcae48d14e42d994e50f30.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R00447.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R00447.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R00447.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R00447.txt",
+    "image_sha256": "8c960ab29dc8711b595c63958725acae7893ce9381c879887f6ce0b597a78334",
+    "label_sha256": "36aea52003e0733a42459edc16bd88824b2ed091818f7e1dfa338c671832601b",
+    "reference_id": "R00447",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\valid\\images\\IMG_6194_JPG.rf.1f6af5e0646b50637e7e8a839604cfe3.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R00483.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R00483.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R00483.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R00483.txt",
+    "image_sha256": "88a7a269f3c1e6a6b5170916749cefb170941a09e7a44e1982744212d881848e",
+    "label_sha256": "8787b14f0e57ad103e738a356ecbd30df8883a21672c4becad99c31dc98f57a1",
+    "reference_id": "R00483",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6246_JPG.rf.adfc1960904095c083eba3c9249056da.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R00560.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R00560.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R00560.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R00560.txt",
+    "image_sha256": "60fec7977ac2eca813d51a4a1a9e8c9b1fac1d39581cc78a1136615af41eb5bc",
+    "label_sha256": "a5e94b88c3cd18ae5a48b67d11fe0bb7892441181a26eb47dc57a5a7b3b7ec6a",
+    "reference_id": "R00560",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6355_JPG.rf.acd0b1b64c164399cc00171c696fb962.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R00596.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R00596.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R00596.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R00596.txt",
+    "image_sha256": "61b654982e7a21466f4196cb53468f6a2d28acf5f3bf4df6ba62db8db74e401a",
+    "label_sha256": "3374c513e80ee95b0b7614cf8f967ae1c50082dae9ce08c1975c68c3bfd7ef3c",
+    "reference_id": "R00596",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6398_JPG.rf.27d7d3203f27d32a94c85caf5765a165.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R00604.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R00604.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R00604.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R00604.txt",
+    "image_sha256": "5996756ca5f64cfda112cada044165eabcf14deb5126baf73b2b6ea62b9749e4",
+    "label_sha256": "bfa996cf03004bb3f6e7472a3dedf1472c9eefc4d7c591b58c3a83a43f462da0",
+    "reference_id": "R00604",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6404_JPG.rf.4535ed92c56bd87e346aa6aa6820c04a.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R00618.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R00618.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R00618.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R00618.txt",
+    "image_sha256": "3adb3d7e76e83fdc24904078bf473bf3b4ffadcb58cb81aaaf8e1e89923a277e",
+    "label_sha256": "aa4cf3fe0d3ff3333a8119b589d986feb841b7c225d30c4b948c17cc76934ade",
+    "reference_id": "R00618",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6432_JPG.rf.96c9125b0a151a1265fb378d86210e03.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R00625.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R00625.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R00625.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R00625.txt",
+    "image_sha256": "65b1ed42fb1468ed93d08f8d740877ee58ca84d88d2d8be667115fe078e94938",
+    "label_sha256": "e94ed9097e93a3a9e6b01fa38a5e5bb379704df5f426dfa8954064bc6cf5aa78",
+    "reference_id": "R00625",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6435_JPG.rf.f0aff67ec0202b0a105072dca1cb8461.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R00650.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R00650.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R00650.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R00650.txt",
+    "image_sha256": "3ec7290311d75f27539b3ab9728c9b4633add2c45de4d089ce70f2d08506b2a5",
+    "label_sha256": "6aa9f7b4ecb6cb68d88aa47ce8f660da8928002b86972497b1a13ceccd0c7fba",
+    "reference_id": "R00650",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6465_JPG.rf.bbc7335d460290c9baffdafd9637ec1f.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R00700.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R00700.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R00700.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R00700.txt",
+    "image_sha256": "c3e0a6eec0918d4e75ff3f105659ac7722b5e5b203533f0274d474cb569c518a",
+    "label_sha256": "686f880e7357c3833a235bad37fe08372af8129eb4d8f55f6c34ee53326ae135",
+    "reference_id": "R00700",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6497_JPG.rf.184a0ee68e76919f87c07225eac035b7.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R00742.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R00742.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R00742.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R00742.txt",
+    "image_sha256": "6ecd118b721f9c5dd1148d689b594320e5bce6237156e631efc89bcf0772d685",
+    "label_sha256": "9a3a6397441294d733f3193c3ecceba9515a9f66cadbc37c614f14cf8d668e07",
+    "reference_id": "R00742",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6523_JPG.rf.049daf50698fd03d36b303a531152864.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R03809.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R03809.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R03809.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R03809.txt",
+    "image_sha256": "8cb210e15347ef63ff37494619a52b7460e51dfb3b204d91c6285cdadb63c626",
+    "label_sha256": "d808081799062e0e9d2d19ee9041890f0d200c439a9fe8712361ec0d314142fa",
+    "reference_id": "R03809",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6637-2-_JPG.rf.a4457a645f4990bb3dbd19d22b0745b1.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R03815.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R03815.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R03815.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R03815.txt",
+    "image_sha256": "8c6e0f0bf2663d365c6c1f49beb8fe03a535d68a347c9e9c84a11244b805a5cd",
+    "label_sha256": "51ad48303292017bac0573d143676e198fae89abc1084f96f9423077db449510",
+    "reference_id": "R03815",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6658_JPG.rf.d0932026984e5d6a9078da8506a0f0b9.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R03849.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R03849.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R03849.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R03849.txt",
+    "image_sha256": "0011fd3dcccdcc37a00a316e436a6f9ed1b02dd0762c7561bd8fa78aa300cc45",
+    "label_sha256": "061830a756b84a8a18c5582335e3d4402025770b04ce9988fff2ae41b0f905f3",
+    "reference_id": "R03849",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7052_JPG.rf.4dda5b57b3dc132586dd0cf558872ac0.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R03868.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R03868.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R03868.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R03868.txt",
+    "image_sha256": "df47fef445a1812b4bfeaaa29a8f6e24feece062cb22084924e416e0293f862b",
+    "label_sha256": "747853dfff38d30e578ac266d8393a19cd696f1cee7810a1e0afafbf2475843d",
+    "reference_id": "R03868",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7515_JPG.rf.8bc20fc06f5a2f4d5ebb49844ba08105.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R03875.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R03875.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R03875.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R03875.txt",
+    "image_sha256": "66805efa7325bafbb29127e6634c840d31242bd4df2547c987d2aaa58000aba7",
+    "label_sha256": "1aad7fab61373b9888a5dc89bfe687b460032a5c23316190014d8ad7347d2044",
+    "reference_id": "R03875",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7609_JPG.rf.06dc95ab81fb66c9696996856a48131f.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R03895.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R03895.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R03895.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R03895.txt",
+    "image_sha256": "10d0786c2de5311d1d0839a17a6c909a544de3cab2943adfd14842c8162372b3",
+    "label_sha256": "1a90917b6076cf876e0a9bcb14f0caf747c8b4ce9df99f38deac301b188ef3d8",
+    "reference_id": "R03895",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7801_JPG.rf.811307952854f3961800604f1e11af6a.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R03900.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R03900.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R03900.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R03900.txt",
+    "image_sha256": "5b1737f86efc07f6441228475d61b1a3f416c149c022800558a976820331bcd8",
+    "label_sha256": "3d7ca8a7e4f7ab4edcf7bae1994a1fcaf3f8aa90a715cb6bd55251dc314b56fb",
+    "reference_id": "R03900",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7853_JPG.rf.a5b5537fc4e72c41141847ce03f64bb9.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04124.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04124.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04124.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04124.txt",
+    "image_sha256": "37fba19aa25cce96bde59d9cbdf6ad0209fe78696178d569190cf9d4de869091",
+    "label_sha256": "7692fdd48a85225ca491d475654b19084a1956d679141fe43f2266417a1154a0",
+    "reference_id": "R04124",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\0050_jpg.rf.d064350d0bb4fe3b9ea0ce9ebe9ebcb3.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04127.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04127.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04127.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04127.txt",
+    "image_sha256": "735c01e08b4a42c41202ef42fe6251ebf355f64031d0f5db4302c23762289e5a",
+    "label_sha256": "251300743afdab3c225ab66ccfc2f3dd50f2354de2fb34d6b0882046b82668a8",
+    "reference_id": "R04127",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_0023_JPG.rf.e02c0f54f993094dfd9fb3409bf41cff.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04466.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04466.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04466.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04466.txt",
+    "image_sha256": "9c633742016dab5bc7721da7f5c80819f175c600db057abe8b3df532c513cc45",
+    "label_sha256": "a3c8b44a27e93512d4810433acb678895dde00753fac66c8af21f2ff49dc573e",
+    "reference_id": "R04466",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6150_JPG.rf.043bb62074cfc19282d906ea4b7b2fd4.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04484.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04484.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04484.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04484.txt",
+    "image_sha256": "7f9a35bf0fe32b02e40c4341bdae74a4f0a807dc3260c29cf13274c64d6d5188",
+    "label_sha256": "79c1deea8fa290a57952998a29db326d3fce94a359def6a47ea8a6f584a31891",
+    "reference_id": "R04484",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6217_JPG.rf.30d1d8ef1994c954e9b1d949a8fbc448.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04496.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04496.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04496.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04496.txt",
+    "image_sha256": "f5ada3370396a7958763ecf71af44a3e1a8e4ca8dd471b1f9a74a858ec2ded5a",
+    "label_sha256": "a286b1c50ad334e1585615f9dc018a6d8550892e96d566a86b1f309d724a216b",
+    "reference_id": "R04496",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6257_JPG.rf.6243cf8e5e6fb76f6556beb980d95406.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04611.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04611.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04611.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04611.txt",
+    "image_sha256": "1a819a161602e4d4fd6e89af3bfb4c16734e53983383f66bc564b8b66a696b7d",
+    "label_sha256": "0558e6e915add7d0ac4c6f8e67eeace4e65df24d9cd879c6860b1edb955e917f",
+    "reference_id": "R04611",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6577_JPG.rf.8f88124d4d9759dd326ef750ef65f91a.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04780.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04780.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04780.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04780.txt",
+    "image_sha256": "f1c0f60301b694474b6c8078d9e0ea1f98460e13a634d46c59c8be0252619ce9",
+    "label_sha256": "8378db0eb5ea8968552c029714a476ebc50a7465342a6c840f282a6423161f74",
+    "reference_id": "R04780",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\valid\\images\\IMG_7780_JPG.rf.565317a949ea912a1c250c2a720ad918.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05061.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05061.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05061.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05061.txt",
+    "image_sha256": "5418e09276a1d4a8e21e4ad7977dac28cb9a5f9ea708580479387491de4d6db2",
+    "label_sha256": "cd94769d4c6b0df37cd3520fe37975159e0f22261cc3a32220caf6e1dc8c8eb4",
+    "reference_id": "R05061",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6187_JPG.rf.e7a34aa14a1f742d46e7d89bdf462d30.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05108.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05108.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05108.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05108.txt",
+    "image_sha256": "b243f91834bdebac0ed2f97646ad9356943f4f84de6b451f1daec36788bcecb7",
+    "label_sha256": "d2c10cc35381d17bbc78ac28e4d7b9f47d0b6a4e1bd663295ad0eb1fe04a63ee",
+    "reference_id": "R05108",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6358_JPG.rf.997497a006567d9acf0437403d24823f.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05120.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05120.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05120.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05120.txt",
+    "image_sha256": "2cdfbb564d19294bd311ba363fcd7e8733dcada54881298bb4aaf7cae162c006",
+    "label_sha256": "e874da789b6057a8ae6f80db071724d5f866445673cc5af8783def3c587f9950",
+    "reference_id": "R05120",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6408_JPG.rf.131712ca9c210073b6afb6a3cdc741eb.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05160.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05160.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05160.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05160.txt",
+    "image_sha256": "b5f5d5a015f29aca4599e04d05f41e5b34a5c30131e48c79e37179793db275de",
+    "label_sha256": "fc1c3adcf3e4f473f9445ad2277a3cfd36ba6cae5a98d01667ea5d693520b7de",
+    "reference_id": "R05160",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6559_JPG.rf.8b175f475a53f1f0c5fae983f7fdd2f9.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05290.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05290.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05290.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05290.txt",
+    "image_sha256": "9c0238571b2db4e60754508a15ef8597f8cffb8149ee96d723afa9f6b9eec6bf",
+    "label_sha256": "e563e304540d047df66e273c4e80624b0d0d91ed399f971c76ab9ce55ea13b70",
+    "reference_id": "R05290",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7452_JPG.rf.47c71bbcfc3fc323a4cbc44afc81806e.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05428.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05428.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05428.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05428.txt",
+    "image_sha256": "48c684d88d5475b47e2a6b4f32cb92926d1bef0dd874ea2bc3c58ba42a871c32",
+    "label_sha256": "931c30f6e23c4cec9328f5bfaa3fdf4295571d14c48e916c88e58088dd8b9091",
+    "reference_id": "R05428",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\0007_jpg.rf.e231aa4af057f3630c7318fc637adb55.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05436.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05436.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05436.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05436.txt",
+    "image_sha256": "55e0d041a2803504090fc3659ed8574ebe5bb3c98384ca4117c1fe6998294778",
+    "label_sha256": "6db4083b16130efbee107eb47bcf07829cb98856f3ac1e03079632f100ee4e67",
+    "reference_id": "R05436",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\0019-4-_jpg.rf.d3e356c0ae6d15c613a1799c6eb06d9a.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05755.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05755.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05755.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05755.txt",
+    "image_sha256": "1760f4042699b1a2ecb7a29223eeee84a2b49304727a5c60bcc6758436652025",
+    "label_sha256": "7338d3727c1868b155ed0ff312e4655d6e7cdd103b5dcbf69834f33bd79cb18f",
+    "reference_id": "R05755",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6596_JPG.rf.d178aff89d544d3472e22b6dcdb80a1d.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05849.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05849.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05849.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05849.txt",
+    "image_sha256": "f693f4371c96fd281d7694342801a7a06b683ee3a46cb683a067528d7f550800",
+    "label_sha256": "d07b7a2ef3a03ab7970e4b3db8e7843bf0cfe0f8438fd94bb8ec6eaa277f9695",
+    "reference_id": "R05849",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7447_JPG.rf.bb9c5e37b0082f919283721cf80fb77c.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R03837.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R03837.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R03837.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R03837.txt",
+    "image_sha256": "bc9e11993322e16916552acdb98f85c38c1b8fefd532a19e8da422f3505b8340",
+    "label_sha256": "ad4e75de0b32f72d180f2186d00a5375d6d257f9c7a3f3025c747dee51cbbc6c",
+    "reference_id": "R03837",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6740_JPG.rf.bab5731003bf361c7e964be8cce8eac6.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R03854.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R03854.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R03854.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R03854.txt",
+    "image_sha256": "7d879eb2ff8a9c8dffc0dddfe618dee78a7a98ed1077282a2c708b92a7b0fc25",
+    "label_sha256": "5d8900ee1486f7c62ab8b64ca8905e804947a9938cc6f9df59ae3ad7aaa1bee6",
+    "reference_id": "R03854",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7119_JPG.rf.6edb48cac14863c80182ee455150b5a5.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R03888.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R03888.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R03888.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R03888.txt",
+    "image_sha256": "77c1e460671177355128061d966b78ecb90c6ddd0422aae0031a8a119e1b8186",
+    "label_sha256": "b483ee303181ff796165d13db24a793292fc70cd21b2bc60edb14ec562aec7a9",
+    "reference_id": "R03888",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7757_JPG.rf.0744514ef60a5ccfbb79323500661c3a.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04624.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04624.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04624.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04624.txt",
+    "image_sha256": "688571415b005fe71d32ba6464a8ae40403b300493b6905f115daadbb4ea0662",
+    "label_sha256": "524c63900bf63dee8f54fcaf82f4b1241a7b2cc105df604ee3d53c571517bbef",
+    "reference_id": "R04624",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6636-2-_JPG.rf.abdf5e969cd68fc12449e178a5bf3dc8.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04627.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04627.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04627.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04627.txt",
+    "image_sha256": "c3916cf3b69cb4f72c1240f23078cc84a3fe335895b79f5d5e3b2626f9a91534",
+    "label_sha256": "2bf4fe481271e0f1dede5fb3c111bbe45edd92004353b898caaa07b906eb30b4",
+    "reference_id": "R04627",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6655_JPG.rf.d08db05b05e1e7dc107cb16880feb85c.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04629.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04629.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04629.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04629.txt",
+    "image_sha256": "47c5d539937ec2e4ab5a9d8237b7b663b9388ecf3cac6ba23cd4a5f587933d2b",
+    "label_sha256": "7390706d4c4084d53089bf523501b6265a5b0996d4188f73822b6d1bdfab26f5",
+    "reference_id": "R04629",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\valid\\images\\IMG_6657_JPG.rf.041bf986a71ddda4bc8e72c139a89055.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04632.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04632.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04632.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04632.txt",
+    "image_sha256": "df5afec798f4ca7ee98aea67491082f0f34fddf97be2a8c029172244385a8a97",
+    "label_sha256": "b8bc7913b1566d2568bd125dd7aa83c36c247be0dcd9201d6132c75d63ff7ba2",
+    "reference_id": "R04632",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\valid\\images\\IMG_6676-2-_JPG.rf.fa161f073cb2661b7c7f747c295756c9.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04639.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04639.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04639.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04639.txt",
+    "image_sha256": "e746362361bbc3c4381dff2cd37cf71a69eea89e809bdaa841a7f929c7cb7bd0",
+    "label_sha256": "f2f28876c34a321b4597e03db448710fd20d628cbe6f2cab5827b51a6ff3b3fd",
+    "reference_id": "R04639",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6712-2-_JPG.rf.43801a463c660105ac84b1cbae08571d.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04642.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04642.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04642.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04642.txt",
+    "image_sha256": "acc71c8ce0693c456b2d620df56167eea255aeb62b5b6390c4e8fb18c32181e6",
+    "label_sha256": "4ab8311447981833076fc7467e401cc807ceb0f89bd0f558e546d6d911b63d14",
+    "reference_id": "R04642",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6714-2-_JPG.rf.3d49238eff57700bd730fc9c7bb38c8b.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04645.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04645.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04645.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04645.txt",
+    "image_sha256": "2d54de3b57de17840ad13d68d4bd295827e30d921da3d31c14e3e72beb36151d",
+    "label_sha256": "9b9aef7873625105b0e59b6220973f1745e59f6e4e1927d6d6abd06936488399",
+    "reference_id": "R04645",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6733-2-_JPG.rf.214353b866a1521d0eea92b9f9276ea0.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04646.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04646.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04646.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04646.txt",
+    "image_sha256": "3aa003973b3a4d88b10c79887326c95b30b98a00fa38c44c45b72a3f2c244c2a",
+    "label_sha256": "d45ab44cb7d9d96538fede2e229b78476252fe2e923b0491cd22e4c3b24d0ef0",
+    "reference_id": "R04646",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\valid\\images\\IMG_6734-2-_JPG.rf.61a399f6ded5aa54c12a41089b58e8ab.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04654.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04654.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04654.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04654.txt",
+    "image_sha256": "6163acdaee3f2fd48cadb99b3d2c6f6697bee45191d943046b5bedb7f55ad263",
+    "label_sha256": "2a4675491123d54507b8839bf1f533ee01463bb023323793c0f71249405a0b70",
+    "reference_id": "R04654",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6749-2-_JPG.rf.293f3fa860ff128250cc0228dbe0b659.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04658.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04658.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04658.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04658.txt",
+    "image_sha256": "e5e5bcfa81ab429e2f7d3fac4373047fc415ed0d9e3fca6acce4ab1131ec79d6",
+    "label_sha256": "8677553c923044a175f89813a97361fa96cbd6e8aae290c8b599adfc408b19e9",
+    "reference_id": "R04658",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6751-2-_JPG.rf.13ec4917b2dd33a65b1a85ef5ad84489.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04666.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04666.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04666.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04666.txt",
+    "image_sha256": "27ab8809b1f1d652c6968d2691a971ae07777529530e02a3a0ec826e6a8db7af",
+    "label_sha256": "2632425d523c227db25094556446805d00cbacc4e63eda04bbb82730a2e57665",
+    "reference_id": "R04666",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6767_JPG.rf.10af93166cb75a5de1f334dd46ecf2bf.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04669.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04669.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04669.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04669.txt",
+    "image_sha256": "31d1b83b8f5f0ab35fa24166c678cde0565a5f78bf243c058778566f1fc7dc77",
+    "label_sha256": "1b52867b3adcaff2b10f3cda4e7de7e183e8339a78e78025baa1a09267a0e048",
+    "reference_id": "R04669",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6768_JPG.rf.ab26fc5a51a7ba1c0e6f98f114a6fa2e.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04675.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04675.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04675.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04675.txt",
+    "image_sha256": "113e6bc512526c89d4fd545dfa6532a0d9f8c4050b81b3bd7b7fbc97d52b3aac",
+    "label_sha256": "1ccc68c46334da70ee45671c8ad29af6c0ff4ae33802eb0510fbb3ebf6707101",
+    "reference_id": "R04675",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6770-2-_JPG.rf.0ae85801aea8c6ca3c842ed42ba326d3.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04695.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04695.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04695.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04695.txt",
+    "image_sha256": "770a59a6efb48111da544628ea50e45874c74cd87f8c22829cb5781af8f05982",
+    "label_sha256": "37d13824e10248ff8ce5acddabc83c21731eeee070b9bd9f914f760df5bcd266",
+    "reference_id": "R04695",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6950_JPG.rf.3ee7b4af52135b01ed5f5e5c332b9e13.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04699.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04699.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04699.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04699.txt",
+    "image_sha256": "e4822d410267e376e1d0d41075411c2a1a93d5c03b6bc2e3be12e2dce29786d0",
+    "label_sha256": "dea37bbd935b6c81bf24e5e78b6499d9c3afcebf92339de28a95efebf6d7b4f5",
+    "reference_id": "R04699",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6952_JPG.rf.7cb4deaf3a2e4030d62ae9bee9ff6c41.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04743.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04743.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04743.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04743.txt",
+    "image_sha256": "36f3fcde3083aa48debe24edace52f72d81185f0de4ff6f450682eb415be600e",
+    "label_sha256": "4ccc0d711cda7fa296169f905f86e56f95f4fd5021d1825651389ce83c64aa73",
+    "reference_id": "R04743",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7496_JPG.rf.264656e58b347387ca6483841d0f298f.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04748.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04748.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04748.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04748.txt",
+    "image_sha256": "d2274684a0865417329b411a527a6825cd54159ba744bbf515a49006daef1b70",
+    "label_sha256": "a6a035884517ba0601f9f3ee725871501bf184b17b79d411f7e56be18ef768ce",
+    "reference_id": "R04748",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7499_JPG.rf.6ab2d7c7b158babac3aafbd76ef58e63.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04766.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04766.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04766.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04766.txt",
+    "image_sha256": "59462beb28cb0bff00f417da8f64508c3322f363b39d609160c3f66205cd9807",
+    "label_sha256": "8e8342035b7253c74901ff2ff198b8940f2bd781833d164afc221af672f89542",
+    "reference_id": "R04766",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7685_JPG.rf.2af42e7d86243f1f5f25749e82c2aeb9.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04774.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04774.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04774.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04774.txt",
+    "image_sha256": "dc749adffd97fb1478fb8fe9e8d768cb38af35f478a5c7bed61b565d0760feb2",
+    "label_sha256": "2f14d57650615af8593bf4d83410dd2110da497de0a1303ffedb79b809ae8932",
+    "reference_id": "R04774",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7733_JPG.rf.a5616422d2d8178954b1e48b57543069.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04778.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04778.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04778.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04778.txt",
+    "image_sha256": "907236d974194743b95d6dd7974330c8d4cf493854c8a01ce3679e295de9a890",
+    "label_sha256": "02a6ac32b18160ba2f9cc9548b60ceea7edecedcec77dca29c6a59b7111ab081",
+    "reference_id": "R04778",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7735_JPG.rf.c9fc82a7a29ef67eea6a40849cfe8235.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04784.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04784.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04784.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04784.txt",
+    "image_sha256": "5aa8206e280f56ad7026e0cf5d883682971ebbdf2700f7eca72b3e456b92526a",
+    "label_sha256": "a7f0273ec9cab324c0a12265cf5c71d19536d5739931c9f36fd242715b32df14",
+    "reference_id": "R04784",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7783_JPG.rf.dd5af5b1a355d1c754b3cebb348a5a56.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05069.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05069.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05069.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05069.txt",
+    "image_sha256": "1aca1c510e9df0fcca88a89e16d033beec133ede4a5094707fc7daf8e08d26d8",
+    "label_sha256": "141636fef3a728e87605c1bbdb30e89c6bf0dbabefd7c5e7a01e2cd8fe4b5c3b",
+    "reference_id": "R05069",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6216_JPG.rf.b179810cf2dbc3f684384291e2972ce2.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05085.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05085.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05085.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05085.txt",
+    "image_sha256": "83a909fbdb40ac905036f240b85ede1880bab01c51520d49fff2c9f42d0937b4",
+    "label_sha256": "e0cb31ca094ab9632a31c901f7cfba0e3ae453407951b896fe0e8fa1a92d0ef2",
+    "reference_id": "R05085",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6262-2-_JPG.rf.827ef02eb3cf49ab40dedd5e8b6430d0.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05090.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05090.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05090.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05090.txt",
+    "image_sha256": "e65e3733150bc58aa0524628f8e6b4f419270b7bcf2fc79450c0ba53df888819",
+    "label_sha256": "48306367f40ab14c38266bf05d768ecd07cc216f071984ca27478163fa465200",
+    "reference_id": "R05090",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6269_JPG.rf.affacaf8209fc9c798e09c86435739f3.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05114.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05114.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05114.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05114.txt",
+    "image_sha256": "b5e826e4c38900c28565330bb423ef05591f020c59d5794d6ce70b8c9f451fc2",
+    "label_sha256": "dbe450a7c7575417cd0d91710f220b0340d675fcdff4d6be95ef03f524b981d2",
+    "reference_id": "R05114",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6360_JPG.rf.0a28ba05894f5301c3d5ce64f13df2c9.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05187.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05187.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05187.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05187.txt",
+    "image_sha256": "3705ef382ec55e702c8d48d20cbfc9cac96e724f1933741ed1825e0131bbfb0f",
+    "label_sha256": "72d67d6a60e40879f72d3ad774fa618478575893c4bfe889f4cc22d0103ac0e5",
+    "reference_id": "R05187",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\valid\\images\\IMG_6668_JPG.rf.e65d847b8788f670f4c0c3d1b73b4bff.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05242.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05242.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05242.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05242.txt",
+    "image_sha256": "b7fec6701cf983e6cb93be68b85e286871742cd319d7060323686953efecf686",
+    "label_sha256": "34f71b0993db0745399c9af084b13456c8a3c65a721ce6371a61928fabeac17d",
+    "reference_id": "R05242",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6874_JPG.rf.57c19bac336e78726fc6bbf5b84f5734.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R03877.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R03877.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R03877.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R03877.txt",
+    "image_sha256": "421ac4bfb22df8fdaab75d639b9a59fb6de70e2f73562a9001f5db1dfb54e89b",
+    "label_sha256": "8b026248c7b49fc2d74e294850d2b83596a13e8974213c5953fcffe2504a258d",
+    "reference_id": "R03877",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\valid\\images\\IMG_7611_JPG.rf.22ceb38551028fedceef94277487a205.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04397.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04397.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04397.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04397.txt",
+    "image_sha256": "cef6650a36ff778aba10409e590e952642ae7cccc52d1e67a886f77ad0b37946",
+    "label_sha256": "6092764526f2b6551444ec939d659bd6bf637c5b0eccdc48348ede99396d17eb",
+    "reference_id": "R04397",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_0960_JPG.rf.debf2808a0a2499c22cc087e815b65d9.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04418.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04418.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04418.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04418.txt",
+    "image_sha256": "5bf012dfd7830bd540408d8a161c939d4f66db2518a86867c38ef713183fff9e",
+    "label_sha256": "c6f2e7b252b71d9fe2be3ea1ca6a57fc70c543c534c7dca23ee9bf5e20523ab6",
+    "reference_id": "R04418",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_5998_JPG.rf.1dc1977a84612b8ffb02582153362516.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04424.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04424.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04424.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04424.txt",
+    "image_sha256": "a9320c542f1b6198d631c2e68393e69b2cc56483e35458b91997b728164185ac",
+    "label_sha256": "831e3fba71e04bf1bc3f28b62f5bf1b038ea82dfc1f91a9a062385a0f992ce12",
+    "reference_id": "R04424",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6003_JPG.rf.d776d6869e52dc1b5af65ace922027da.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04435.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04435.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04435.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04435.txt",
+    "image_sha256": "47e7db824f325971b57f6a0bdee00773d33eb2db3d48cfb475781d97f193c357",
+    "label_sha256": "9f41d85c4d9030d02a4e7dc337aa65e79e06503e29cc39c83b6d4d60b4f1dfe6",
+    "reference_id": "R04435",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\valid\\images\\IMG_6052_JPG.rf.570333a928f9db5d6973728c511b7164.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05171.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05171.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05171.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05171.txt",
+    "image_sha256": "74ce0686d76753c781a58e96e291b96997fd05b27acc9e652259ddc6345edb3b",
+    "label_sha256": "7c2657dab0fbefbedfe9c6c7899a7acfde56449f7a4bbeecb5cf42eeddb13fbf",
+    "reference_id": "R05171",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6599_JPG.rf.40d1a01c6d8b7969626bc620fd4b8dfb.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05180.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05180.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05180.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05180.txt",
+    "image_sha256": "70e3e8b38acc6a2e63895ce9f1067e7817f733e724edc1a920b92d04e0f0838a",
+    "label_sha256": "028d8c7b8dfc5855d9e3636ba35c73a627d310093dc7f4163728dbb2879cfcac",
+    "reference_id": "R05180",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6632_JPG.rf.18b992f8c30cc1436a9891f301b9c2b9.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05188.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05188.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05188.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05188.txt",
+    "image_sha256": "c18e1e41452ac29260bfcbc1f7d63fdc14fc014c0b412c137bde1e2f285bd50c",
+    "label_sha256": "d78821ff3ae6e0bc7c1627c8f8936da90199714f22624f3bd5bf494d8d35b2a0",
+    "reference_id": "R05188",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6669_JPG.rf.7b32e2636531d6c6b45053e77a360f30.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05203.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05203.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05203.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05203.txt",
+    "image_sha256": "94b176f0994a418f38054fbaa4a76f0133df1f96da37c0095a6e90336cae08ba",
+    "label_sha256": "ee3916388be8d56914961df485d849033ef979d380204704872b0946306be40d",
+    "reference_id": "R05203",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6700_JPG.rf.f5e726460d30d464dfc51137fa17ae3d.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05210.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05210.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05210.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05210.txt",
+    "image_sha256": "da46793459610ee9e900127d878291757461d9f5be7b6c6994c36a6d262e7cff",
+    "label_sha256": "a7f959b38c4e4a92c544315f90cee955d3e6c23247fbc85eea3d9b689b3da7ce",
+    "reference_id": "R05210",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6712_JPG.rf.00fbcfef78c15d729d2373628cb96c10.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05216.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05216.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05216.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05216.txt",
+    "image_sha256": "bf8e6a286e2badb918bee900fc9cd6f283aa53831596307510af88a3a5985f56",
+    "label_sha256": "fd2993dece7c371132596f53484d9f2489c30da253e1b84042b68bd8af1f4807",
+    "reference_id": "R05216",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\valid\\images\\IMG_6730_JPG.rf.d78e0d795298cfafecee16267429c7af.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05230.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05230.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05230.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05230.txt",
+    "image_sha256": "5b94b22f41ebed5eb9b809e74027ad89a7c9ea15ffa54defbbcefa8a8eb7cc37",
+    "label_sha256": "80f0dd238bda7ee6add28f4414e2600c061928f2051d8cbd74f8a0ff0c0810a7",
+    "reference_id": "R05230",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6763_JPG.rf.b66055ea6f42c6c7f9d096f9eb0e779d.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05295.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05295.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05295.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05295.txt",
+    "image_sha256": "85dac0596a0fe3c6bce064a749c0c4ab4d4c93c76cb80c52b4c9716511d46937",
+    "label_sha256": "5dcf1278906511d81f90f6be876a31c0605924351d6323397bd68d8549c8a83f",
+    "reference_id": "R05295",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7493_JPG.rf.0dc3491c5ccfb0a76d81b3661b1b0174.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05302.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05302.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05302.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05302.txt",
+    "image_sha256": "499c935876b2e52584f0251fba09646e4ab103f928a88c8013424fd14e97baec",
+    "label_sha256": "434cc04f2698b363262b27e2b00f5955822cd10ceb65c3fd42e50ba5eac721fa",
+    "reference_id": "R05302",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7539_JPG.rf.75f4e1d84080a07545aa4e90acf93941.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05306.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05306.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05306.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05306.txt",
+    "image_sha256": "be8c6baf44de3ac6e4b4ca6ae1310dfd14f2af17cb70d6f4c5fc10e0dd225820",
+    "label_sha256": "a1bec8fa9bc892c700930df18266119055d6dd4af70ecde1f42762b198e6d19b",
+    "reference_id": "R05306",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7584_JPG.rf.b0055a47ee9f7efe954790af09d6a3ea.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05318.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05318.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05318.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05318.txt",
+    "image_sha256": "466c07ce51bf6e3f4e4a39c821c0c28ee7546068ead021ab328a137e7a74d2b8",
+    "label_sha256": "0ddc91c681320c0869ef3d0b686c12a55a04f144f5778d761a7d28b59f1e00b9",
+    "reference_id": "R05318",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7725_JPG.rf.9a1cf32b6e9fdcbf93e6f006ecf7abc1.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05321.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05321.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05321.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05321.txt",
+    "image_sha256": "cc1a6b0d338e153a4c5a53ff8271c3bb840a8d1da792f96c578590b649a668a9",
+    "label_sha256": "8f436bddd172c04634347beb81e65d31cf4eae0ba7f37cf230a4ee8af8e23f83",
+    "reference_id": "R05321",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7729_JPG.rf.3c3b366950ba96421ca938d8e33879a7.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05325.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05325.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05325.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05325.txt",
+    "image_sha256": "7c09bd89c8837bf0acd28f28e52833e4adfdbcd3f65d036be3d3d9d200408874",
+    "label_sha256": "e22707fb816c0546da670ce442cf2843c1df38d0a0aafb9d1b473848bf540436",
+    "reference_id": "R05325",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\valid\\images\\IMG_7778_JPG.rf.12c08a73e036f24703b136da53977c9e.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05757.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05757.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05757.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05757.txt",
+    "image_sha256": "7ab3c0ba59593be0ca754b7b10a5b3eb59b65cfe5f72ada7e489cd018b12bc3a",
+    "label_sha256": "ab87127888b7973a5e15273648cb62fd050c1a9c2fb2b62934b32125870912c6",
+    "reference_id": "R05757",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6603_JPG.rf.b2036a0d16188fb8f1590aa77a066fa7.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05770.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05770.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05770.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05770.txt",
+    "image_sha256": "f896e2fe9cdb3a44d27653adb70da60d239cb366c6bc6249d95c81195eea83a3",
+    "label_sha256": "4bb1e6fbe9dcd185c54d48a6681b82166f9cfa324974e065f4d3e6a26dee8124",
+    "reference_id": "R05770",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6651_JPG.rf.53afca6adafee97eab244db0a99bcfa5.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05779.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05779.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05779.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05779.txt",
+    "image_sha256": "f5fd17ef4e6cd1df78395833edb0be4047be5e3727dda730239d3789e7ca58f9",
+    "label_sha256": "0239ab9d7fc15a91824430144f9d11c2e3987c8a1a2277788009b3924bfa31c1",
+    "reference_id": "R05779",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\valid\\images\\IMG_6671-2-_JPG.rf.7780cfbd0bb65731af9a3c4e293e631f.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05785.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05785.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05785.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05785.txt",
+    "image_sha256": "03ac46c46ab44a1821b2e7b4419b6bb342d485b1eeb251dbab93399d4a2bd4e8",
+    "label_sha256": "2f55ccb3c23d37925897abbab4d445f6a058f7d0b347c21bfdb97b083d3cfff4",
+    "reference_id": "R05785",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6698_JPG.rf.4a82588fc577d8ca038e2a35a438d770.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05800.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05800.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05800.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05800.txt",
+    "image_sha256": "a75f67c07b91952b166612359828ff7fc0badad5eaf47780762961b520fcecc1",
+    "label_sha256": "5d8cc6c54dc28f6fdd191acc1f76356bb8b46886415f3df222339d9934b11748",
+    "reference_id": "R05800",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\valid\\images\\IMG_6729-2-_JPG.rf.06f6ee6dd030bdd56392d418771918bf.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05808.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05808.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05808.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05808.txt",
+    "image_sha256": "2c3220edc46babf416b76a417fb7bde8f544f1a5ea30134439f9fcc37f7898ae",
+    "label_sha256": "518a7d194ba41a1fbeab984c8baeacbcb799e4b94180d7edbb121be723973981",
+    "reference_id": "R05808",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\valid\\images\\IMG_6760_JPG.rf.d314fda73933f543ac591ff96869e1f8.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R05820.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R05820.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R05820.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R05820.txt",
+    "image_sha256": "ab52a492a43a3593da6037ae3724e45214592a421137c4cbf9873f87852f2c64",
+    "label_sha256": "b1e32edc1bc56768501f3ca514af303408fc1ad014b0d53511f9dc717d93337f",
+    "reference_id": "R05820",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6942_JPG.rf.e4ea95d48bef75fc9de1a62e2ce48ce2.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R03680.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R03680.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R03680.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R03680.txt",
+    "image_sha256": "e1e137307157aea0d76aad14b6d28634fd4d1050ef90d713cc0f0d77c4afcb82",
+    "label_sha256": "5d73e8a47f0a93b6d9e741cbbbfc71c504650ad502f824eb573818cb6e9fddcc",
+    "reference_id": "R03680",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_0963_JPG.rf.95db839f8bff073efbe8ae6aa0e666e4.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R03697.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R03697.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R03697.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R03697.txt",
+    "image_sha256": "e99cf7c433ea6070ab6ca50f30c5879f3979f225bbc22f0f129bf42fee0f41b6",
+    "label_sha256": "bf5e72e7a70db3476cea1a35cb1767a336327825e1104bbf556e70528f78ff2e",
+    "reference_id": "R03697",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6010_JPG.rf.9172e733812488068a5f938def40f61a.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R03711.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R03711.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R03711.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R03711.txt",
+    "image_sha256": "84a4b2d9c7d0f3e8c55fc33f0c8f9c1ebd59c1b5abb06b3fc64e8e67510f4c47",
+    "label_sha256": "79368fcef8f84814019199da8e50eec7a29e291b9186757874e2c43be8a7f12c",
+    "reference_id": "R03711",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6083_JPG.rf.5a2b40cd3a03db282a7987e3a19d36fe.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04621.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04621.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04621.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04621.txt",
+    "image_sha256": "0db0ad0a3cf66d2673af64a401d063fc264d547b35346f6825b4143517c9d02d",
+    "label_sha256": "417d0d1371540842a1b607460db6df1f524e5aef1362a2c3510c2bfa8053de16",
+    "reference_id": "R04621",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6633_JPG.rf.407020c01a295a45f93afb9267b1c760.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04652.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04652.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04652.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04652.txt",
+    "image_sha256": "4e5ab82093c682a6c2bf44b07a2d540050c268d03cdac0ca5c2fd195b2e52060",
+    "label_sha256": "b98f22d0689f063db5c352b1781ca78cb670da004ca1d9dee47e77f651a525d9",
+    "reference_id": "R04652",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6746_JPG.rf.b2dbb4fd016d6c6a0e849d1ac228ab73.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04661.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04661.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04661.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04661.txt",
+    "image_sha256": "aca698a9b09dcaa2b1bb5af7da7ea89b7b202a369660c2bf60d957b1fa6e8521",
+    "label_sha256": "af3ebf9fd6a87796ce04c144017f96a5253512990d565c7dc72249a9862123a2",
+    "reference_id": "R04661",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6765_JPG.rf.e3177ed445a8c6db5a032c71fd2b45ba.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04664.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04664.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04664.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04664.txt",
+    "image_sha256": "a71ee947c1ac9156dab2ebef64bfb0e5f844bb8f40146c8c5902cfb599c876de",
+    "label_sha256": "21bedcadd3af98fbce4d8613958e0910796b082c6c78710511f5c5661cc5c878",
+    "reference_id": "R04664",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6766_JPG.rf.6d74253cb0632277c4064c3891f6aed0.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04665.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04665.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04665.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04665.txt",
+    "image_sha256": "7dc8a834d395dcfdeb13c03c7c1d7c595407a8f2f6f41fea349f3152ca884fab",
+    "label_sha256": "a2ccdb0650e61b30d03f27c9e618819c4a086c73c9976f4069a52cffdbd26cdb",
+    "reference_id": "R04665",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6767-2-_JPG.rf.3441ff4418c56d51f6ebd37834ef27ee.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04676.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04676.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04676.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04676.txt",
+    "image_sha256": "557dc7366753988806737e82bc4c6fe19e5f4c8e64662f4debcd5524bb457288",
+    "label_sha256": "9bda62343f0cc10f80557d22b8e75e8355bbcedae46fbfc8e22cb7cc4e081b77",
+    "reference_id": "R04676",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6817_JPG.rf.861d5b2b0c78498a4489515f1a6202b0.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04680.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04680.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04680.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04680.txt",
+    "image_sha256": "ed0947019cedd429bbdbc42d761456525e4e9ae3dda9deb4db70f1ebc45fcb2f",
+    "label_sha256": "2a414c2c4ab23061eeb8dcc293766ace04dad2ab492178530c38e2437e1d115b",
+    "reference_id": "R04680",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6821_JPG.rf.bf4ff1f369466d2896d1cea977372771.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04688.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04688.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04688.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04688.txt",
+    "image_sha256": "3818e94a1eff75574752f726db4418028afb147114506418a413ada0463a450a",
+    "label_sha256": "463409a1fb117d0004cff0cbac4105c0a0dc9e8e1f00e62ede5da787bed84a21",
+    "reference_id": "R04688",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_6905_JPG.rf.7aea5a073b2b431b5d167f8920a0f933.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04702.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04702.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04702.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04702.txt",
+    "image_sha256": "cb7ec05073ef9f3793355ce2da495a0adde7a3e1aeb9413cfbe2352f36cdc49b",
+    "label_sha256": "259f09c5b3b9074637b0a8cbb838bb11df448c526fafc279695b41a456d44a36",
+    "reference_id": "R04702",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7111_JPG.rf.ae182194afd6ea6375303b34ecf15130.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04707.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04707.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04707.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04707.txt",
+    "image_sha256": "e227824250ef55083dc61af2f4fefe74ce81efa67f3dadc3432f36e6679ccf9e",
+    "label_sha256": "304a4a0a8a2a95ddf002518e195b1db5b75ba35d4b51903efb0bbe60d3f13889",
+    "reference_id": "R04707",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7114_JPG.rf.8213b8875a114ddcec1d0feedbc14ef4.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04723.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04723.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04723.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04723.txt",
+    "image_sha256": "af8c164833d3ab0eedb22387ede4dcef054e166c27b68455fa3f627d1455b05f",
+    "label_sha256": "10cb8840f8f6bcaf104ce450fb9c767f6e4ab140d16646a117965c2c8e8114f6",
+    "reference_id": "R04723",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7163_JPG.rf.6b04617e711b70ea8514b16fde8b49e6.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04741.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04741.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04741.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04741.txt",
+    "image_sha256": "78a5838248a1f1dd60cdf1fe333910967472f91584ec8d72f583eefdbd01b772",
+    "label_sha256": "c17f4f8187b61b5c3eea45ff0121a38b02e3363b7c9c6593e3267aaaba744fac",
+    "reference_id": "R04741",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7457_JPG.rf.62cf9f8e70d14b0dbec0c0be804a1800.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04753.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04753.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04753.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04753.txt",
+    "image_sha256": "88dc32d83385181051a3cdec9bf7e65fe076876c807724d262a92bd9a570c6c5",
+    "label_sha256": "9e6d9dcec8c281fedc2ccf365f5680daccf66f47ec2d05ba5c3b44df84f35e3e",
+    "reference_id": "R04753",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7587_JPG.rf.d1764274aba7457046294de77b491a91.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04760.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04760.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04760.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04760.txt",
+    "image_sha256": "f92d2c2ffba6e2caeba89118b6d3a42fbb6c96c4580ed729d68ccee797c18099",
+    "label_sha256": "8090736aed770545cd454eceff491f3b8a74f8d4502c290cfa65e7ae662b2146",
+    "reference_id": "R04760",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7637_JPG.rf.cd4d7a76a370b9b960c885e02cf95e79.jpg"
+  },
+  {
+    "source_image": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\images\\R04790.jpg",
+    "source_label": "E:\\Mo_Hinh_Train\\bo_du_lieu_sach_5_nhan\\ghep_V3_20261019_151016_UTC\\dataset\\train\\labels\\R04790.txt",
+    "image": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\images\\R04790.jpg",
+    "label": "E:\\Mo_Hinh_Train\\CAMERA_AI_CLEAN\\datasets\\evaluation_AP_20261022\\labels\\R04790.txt",
+    "image_sha256": "54daf702352ab464912954fed6b9f4f20f3855fe60413c1c6ad32bdadb0c3301",
+    "label_sha256": "2c626b4d7b27bbd39bb49d20a86fc22ad291c5bddf915f848ce2ea691a11f289",
+    "reference_id": "R04790",
+    "original_source_image": "E:\\AI-Proctor-01.v5i.yolov11\\train\\images\\IMG_7877_JPG.rf.289953588932e325d67210f61f65fe15.jpg"
+  }
+]

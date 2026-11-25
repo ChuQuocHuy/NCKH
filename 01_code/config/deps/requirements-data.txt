@@ -1,0 +1,5 @@
+# Dataset validation, headless review, rendering and metadata checks.
+-c requirements-lock-win-py313.txt
+pillow==12.3.0
+PyYAML==6.0.3
+packaging==26.3
