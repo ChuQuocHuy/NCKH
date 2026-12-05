@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 from tests.support import FixtureCase
-from core.runtime import HOME, CLEAN_DATASETS_DIR, read_json, sha256, NAMES
+from core.runtime import HOME, CLEAN_DATASETS_DIR, read_json, sha256, NAMES, load_config, on_e
 from core.dataset import parse_label, preparation_plan, reserved_validation_hashes
 from core.provenance import load_catalog, protected_hashes
 from core.review import (create_session, latest_decision, save_decision, export_manifest,
@@ -216,6 +216,10 @@ class CatalogTests(FixtureCase):
     def test_protected_image_renamed_still_blocked_from_train(self):
         recorded=Path(load_catalog()['records'][0]['source_image'])
         source=recorded if recorded.is_file() else CLEAN_DATASETS_DIR/'val_5classes/images'/recorded.name
+        if not source.is_file():
+            cfg_ds=load_config('project').get('workspace_layout',{}).get('dataset_dir')
+            if cfg_ds:
+                source=on_e(cfg_ds)/'clean/val_5classes/images'/recorded.name
         image,label=self.pair();shutil.copyfile(source,image)
         with self.assertRaisesRegex(ValueError,'Reserved'):preparation_plan(self.manifest([self.row(image,label)]))
 

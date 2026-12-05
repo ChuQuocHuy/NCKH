@@ -1,0 +1,118 @@
+HƯỚNG DẪN LỌC DATASET MỚI — CAMERA AI
+
+1. FILE CHẠY
+E:\Mo_Hinh_Train\LAM_SACH_DATASET.cmd
+
+Có thể kéo thả một file ZIP hoặc một thư mục dataset lên file CMD này.
+Hoặc mở PowerShell:
+
+Set-Location "E:\Mo_Hinh_Train"
+.\LAM_SACH_DATASET.cmd "E:\Du_Lieu_Moi\dataset.zip"
+
+Đổi đường dẫn ví dụ thành dataset thật của bạn. Không cần giải nén ZIP trước.
+Công cụ không tải dữ liệu hoặc thư viện từ Internet và không huấn luyện.
+
+2. ĐỊNH DẠNG HỖ TRỢ
+YOLO detection: mỗi dòng nhãn là class_id x_center y_center width height,
+tọa độ chuẩn hóa 0–1; thường có data.yaml và các thư mục:
+train/images, train/labels, valid/images, valid/labels, test/images, test/labels.
+Cũng nhận images/train + labels/train hoặc images + labels chưa tách tập.
+Danh sách ảnh TXT trong YAML phải chỉ tới file bên trong dataset đầu vào.
+Ảnh flat chưa tách tập được giữ là unsplit; không tự chuyển thành train.
+Nếu ZIP có nhiều data.yaml, chọn rõ một file bằng CLI Python, ví dụ:
+.\.venv\Scripts\python.exe -B .\01_code\main.py clean --source "E:\dataset.zip" --yaml "dataset_A/data.yaml" --execute
+
+Chưa chuyển COCO JSON, Pascal VOC XML, segmentation polygon, pose keypoints
+hoặc ảnh chưa có nhãn thành nhãn hành vi. Những dạng này cần công cụ chuyển riêng.
+
+3. ĐÚNG NĂM NHÃN ĐẦU RA
+0 backwardMove
+1 correctPosture
+2 leftSideMove
+3 passingNotes
+4 rightSideMove
+
+Chỉ tự ghép theo tên chuẩn, không phân biệt chữ hoa/thường. Không coi ID 0
+ở một nguồn mới là backwardMove nếu nguồn đó đặt tên ID 0 là person hoặc phone.
+Không đoán looking-left có cùng quy ước với leftSideMove; cần bạn quy đổi rõ.
+
+4. KHI TÊN NHÃN NGUỒN KHÁC
+Mỗi lượt tạo reports/MAPPING_TEMPLATE.json.
+Sao chép file đó ra E:\Du_Lieu_Moi\mapping.json rồi sửa mục mapping.
+Giữ nguyên source_names vì công cụ đối chiếu với tên lớp của dataset.
+
+Ví dụ nguồn có ba lớp [looking-back, normal, phone]:
+{
+  "source_names": ["looking-back", "normal", "phone"],
+  "mapping": {
+    "0": "backwardMove",
+    "1": "correctPosture",
+    "2": "ignore"
+  }
+}
+
+Đây chỉ là ví dụ cú pháp, không phải xác nhận ý nghĩa của nguồn thực tế.
+null: chưa biết cách quy đổi, giữ ảnh ở danh sách cách ly.
+ignore: bạn đã xác định đây là lớp ngoài nhiệm vụ và cho phép bỏ dòng nhãn.
+Một tên chuẩn trong năm nhãn: đổi ID sang đúng thứ tự của dự án.
+
+Chạy lại:
+.\LAM_SACH_DATASET.cmd "E:\Du_Lieu_Moi\dataset.zip" "E:\Du_Lieu_Moi\mapping.json"
+
+Ảnh vừa có nhãn cần giữ vừa có class chưa quy đổi sẽ được cách ly cả ảnh.
+Công cụ không âm thầm bỏ class chưa rõ vì có thể làm mất một hành vi cần gán nhãn.
+Chỉ dùng ignore khi chắc chắn lớp đó không phải một trong năm hành vi đang xét.
+
+5. KIỂM TRA ĐƯỢC THỰC HIỆN
+- File ảnh đọc được, ảnh đủ kích thước, nhãn tương ứng tồn tại.
+- Class ID đúng khai báo nguồn, bbox đủ năm trường, tọa độ hữu hạn và hợp lệ.
+- Box trùng hoặc trùng sau quy đổi; polygon không bị tự biến thành bbox.
+- Ảnh trùng nội dung pixel dù tên file/metadata khác nhau.
+- Nhãn xung đột trên cùng ảnh; trùng ảnh giữa các tập.
+- Ảnh trùng SHA-256 với kho validation/test được dự án bảo vệ.
+- dHash ảnh gốc và lật gương để tìm ứng viên gần trùng.
+- Cặp gần trùng khác tập được giữ lại để duyệt trong báo cáo cách ly.
+- Cặp gần trùng cùng tập được đánh dấu, không tự xóa hàng loạt chỉ vì dHash.
+- EXIF xoay ảnh và ảnh nhiều khung bị cách ly để tránh làm lệch bbox.
+
+dHash chỉ tìm ảnh tương tự, không chứng minh cùng người hoặc cùng buổi quay.
+Kho lịch sử chỉ bảo vệ những mẫu đã được lập chỉ mục; không thể chứng minh
+độc lập tuyệt đối với mọi dataset ngoài dự án.
+
+6. ĐẦU RA
+Mỗi lần chạy tạo một thư mục mới:
+E:\Mo_Hinh_Train\04_datasets\clean\incoming_filtered\filtered_<UTC>\
+
+train/images + train/labels: ảnh ứng viên từ train nguồn.
+val/images + val/labels: giữ vai trò validation nguồn.
+test/images + test/labels: giữ vai trò test nguồn.
+unsplit/images + unsplit/labels: ảnh chưa xác định tập.
+data.yaml: luôn khai báo đúng năm nhãn theo thứ tự chuẩn.
+manifest.json: nguồn gốc, hash và trạng thái chưa được duyệt.
+reports/REPORT.json và BAO_CAO.txt: thống kê và giới hạn của lượt lọc.
+reports/ITEMS.jsonl: quyết định và lý do cho từng ảnh, kể cả ảnh không xuất.
+reports/NEAR_DUPLICATES.jsonl: tối đa 5.000 cặp minh họa, kèm tổng số cặp.
+reports/UNREFERENCED_LABELS.json: nhãn không được danh sách ảnh nguồn tham chiếu.
+reports/MAPPING_TEMPLATE.json: mẫu khai báo quy đổi của đúng nguồn.
+reports/FAILED.json: thông tin nếu lượt lọc bị lỗi; không dùng đầu ra dở dang.
+_extracted_source/: bản giải nén ZIP riêng trên ổ E, không sửa ZIP gốc.
+
+Các thư mục không có ảnh đạt sẽ không được tạo. Đầu vào không bị sửa/xóa.
+Ảnh cách ly được ghi đường dẫn và lý do trong ITEMS.jsonl, không xóa ảnh gốc.
+Mã thoát 0: có ứng viên; 2: không có ứng viên hoặc có lỗi cần xem báo cáo.
+
+7. PHẦN VẪN CẦN KIỂM DUYỆT
+Lọc định dạng không chứng minh nhãn hành vi đúng.
+Cần xem lại ý nghĩa nhãn, trái/phải theo người được quan sát, vùng khoanh
+đầu + thân trên (gồm tay khi trao giấy), mọi hành vi xuất hiện trên ảnh và
+việc tách cảnh/người/buổi quay. Công cụ không tự vẽ bbox hoặc gán nhãn bằng model.
+
+Đầu ra luôn approved=false, human_verified=false, training_ready=false.
+Không đưa thẳng vào train khi chưa hoàn thành kiểm duyệt. Đây là lớp lọc đầu vào.
+
+8. CHỈ KIỂM TRA, CHƯA XUẤT BẢN SAO ẢNH
+.\.venv\Scripts\python.exe -B .\01_code\main.py clean --source "E:\Du_Lieu_Moi\dataset.zip"
+
+9. XEM TRỢ GIÚP / CHẠY LẠI KIỂM THỬ
+.\.venv\Scripts\python.exe -B .\01_code\main.py clean --help
+.\.venv\Scripts\python.exe -B .\02_test\main.py unit -k DatasetCleanerTests

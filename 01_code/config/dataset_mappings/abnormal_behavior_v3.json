@@ -1,0 +1,13 @@
+{
+  "source_names": ["Mobile", "Passing_cheat", "backword", "looking_left", "looking_right"],
+  "mapping": {
+    "0": "ignore",
+    "1": "passingNotes",
+    "2": "backwardMove",
+    "3": "rightSideMove",
+    "4": "leftSideMove"
+  },
+  "_scope": "Abnormal behavior v3, original archive SHA256 d7c16a2e5e713ca2df03830e56dc0c95910fb8546e5f6977b5f240fb55033567",
+  "_basis": "Reuses source-specific normalization recorded in user_confirmed_1820_20261126 manifest and standardize_candidates.py; source directions were camera-view and swapped to observed-person convention.",
+  "_limitations": "Candidate conversion only. No new human verification; passingNotes and upper-body bbox need visual review. Source has no correctPosture class. Do not count this archive as newly acquired images: it was already present in the project."
+}

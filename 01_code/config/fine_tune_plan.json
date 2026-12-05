@@ -3,7 +3,7 @@
   "patience": null,
   "device": "cpu",
   "imgsz": 416,
-  "batch": 4,
+  "batch": 2,
   "workers": 0,
   "cache": false,
   "amp": false,
@@ -21,5 +21,8 @@
     "untouched final test covering five classes",
     "user-approved epochs and training execution"
   ],
-  "execution_policy": "Only config/project.json owns the execution gate; CLI training remains locked in this phase."
+  "execution_policy": "Only config/project.json owns the execution gate; CLI training remains locked in this phase.",
+  "lr0": 0.0003,
+  "warmup_bias_lr": 0.0,
+  "warmup_epochs": 1.0
 }

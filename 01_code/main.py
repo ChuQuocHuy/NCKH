@@ -12,9 +12,16 @@ from core.runtime import run_cli
 
 COMMANDS = {
     'review': 'scripts.review_dataset',
+    'extract-frames': 'scripts.extract_frames',
     'prepare': 'scripts.prepare_dataset',
+    'materialize': 'scripts.materialize_dataset',
+    'delta-plan': 'scripts.delta_remediation',
     'train': 'scripts.train',
+    'finetune-run': 'scripts.run_finetune_experiment',
+    'promote': 'scripts.promote_model',
+    'train-status': 'scripts.train_status',
     'audit': 'scripts.audit_project',
+    'clean': 'scripts.clean_dataset',
 }
 
 

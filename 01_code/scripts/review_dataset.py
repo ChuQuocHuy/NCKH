@@ -1,35 +1,65 @@
 """Review still images and bbox proposals without changing source datasets."""
 import argparse
-from core.runtime import run_cli,read_json
-from core.review import create_session,save_decision,export_manifest,near_duplicates,contact_sheet,_session
+from core.review import (
+    _session, contact_sheet, create_session, export_manifest,
+    import_yolo_drafts, latest_decision, near_duplicates, save_decision,
+)
+from core.runtime import read_json, run_cli
+
+_DECISION_KEYS = frozenset({
+    'objects', 'status', 'reviewer', 'all_people_checked',
+    'people_count', 'background', 'notes', 'provenance',
+})
+_SUBCOMMAND_SPECS = (
+    ('create', 'Create a frozen review session from an intake manifest', (('--manifest', {'required': True}), ('--proposals', {}))),
+    ('gui', 'Open optional still-image OpenCV reviewer', (('--session', {'required': True}), ('--reviewer', {'required': True}))),
+    ('decide', 'Record an immutable review revision from JSON', (('--session', {'required': True}), ('--item', {'required': True}), ('--decision', {'required': True}))),
+    ('import-yolo', 'Import LabelImg/CVAT YOLO .txt boxes as immutable pending draft revisions', (('--session', {'required': True}), ('--labels-dir', {'required': True}), ('--reviewer', {'required': True}), ('--notes', {'default': 'imported_rebox_draft'}))),
+    ('export', 'Export approved review manifest (plan-only)', (('--session', {'required': True}),)),
+    ('near', 'Retrieve near-duplicate review candidates', (('--session', {'required': True}), ('--radius', {'type': int, 'default': 6}), ('--limit', {'type': int, 'default': 1000}), ('--no-history', {'action': 'store_true'}))),
+    ('sheet', 'Render headless PNG contact sheet', (('--session', {'required': True}), ('--limit', {'type': int, 'default': 20}))),
+    ('check', 'Verify frozen sources and revision chains', (('--session', {'required': True}),)),
+)
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='command', required=True)
+    for name, help_text, arg_specs in _SUBCOMMAND_SPECS:
+        cmd = sub.add_parser(name, help=help_text)
+        for flag, kwargs in arg_specs:
+            cmd.add_argument(flag, **kwargs)
+    return parser
+
 
 def main(argv=None):
-    p=argparse.ArgumentParser(description=__doc__);s=p.add_subparsers(dest='command',required=True)
-    create=s.add_parser('create');create.add_argument('--manifest',required=True);create.add_argument('--proposals')
-    gui=s.add_parser('gui');gui.add_argument('--session',required=True);gui.add_argument('--reviewer',required=True)
-    decide=s.add_parser('decide');decide.add_argument('--session',required=True);decide.add_argument('--item',required=True);decide.add_argument('--decision',required=True)
-    export=s.add_parser('export');export.add_argument('--session',required=True)
-    near=s.add_parser('near');near.add_argument('--session',required=True);near.add_argument('--radius',type=int,default=6);near.add_argument('--limit',type=int,default=1000);near.add_argument('--no-history',action='store_true')
-    sheet=s.add_parser('sheet');sheet.add_argument('--session',required=True);sheet.add_argument('--limit',type=int,default=20)
-    check=s.add_parser('check');check.add_argument('--session',required=True)
-    a=p.parse_args(argv)
-    if a.command=='create':print(create_session(a.manifest,a.proposals))
-    elif a.command=='gui':
+    args = build_parser().parse_args(argv)
+    if args.command == 'create':
+        print(create_session(args.manifest, args.proposals))
+    elif args.command == 'gui':
         from core.review_gui import run_editor
-        run_editor(a.session,a.reviewer)
-    elif a.command=='decide':
-        d=read_json(a.decision)
-        allowed={'objects','status','reviewer','all_people_checked','people_count','background','notes'}
-        if not isinstance(d,dict)or set(d)-allowed or not {'objects','status','reviewer'}<=d.keys():raise ValueError('Invalid decision schema')
-        print(save_decision(a.session,a.item,**d))
-    elif a.command=='export':print(export_manifest(a.session))
-    elif a.command=='near':
-        path,result=near_duplicates(a.session,a.radius,a.limit,not a.no_history);print(f'{result["total_candidates"]} candidates; {path}')
-    elif a.command=='sheet':print(contact_sheet(a.session,a.limit))
+        run_editor(args.session, args.reviewer)
+    elif args.command == 'decide':
+        decision = read_json(args.decision)
+        if not isinstance(decision, dict) or set(decision) - _DECISION_KEYS or not {'objects', 'status', 'reviewer'} <= decision.keys():
+            raise ValueError('Invalid decision schema')
+        print(save_decision(args.session, args.item, **decision))
+    elif args.command == 'import-yolo':
+        path, result = import_yolo_drafts(args.session, args.labels_dir, reviewer=args.reviewer, notes=args.notes)
+        print(f'{result["matched_count"]} draft revisions imported (unmatched={result["unmatched_session_items_count"]}, approved=False); {path}')
+    elif args.command == 'export':
+        print(export_manifest(args.session))
+    elif args.command == 'near':
+        path, result = near_duplicates(args.session, args.radius, args.limit, not args.no_history)
+        print(f'{result["total_candidates"]} candidates; {path}')
+    elif args.command == 'sheet':
+        print(contact_sheet(args.session, args.limit))
     else:
-        from core.review import latest_decision
-        root,data=_session(a.session)
-        for r in data['records']:latest_decision(root,r['item_id'])
+        root, data = _session(args.session)
+        for rec in data['records']:
+            latest_decision(root, rec['item_id'])
         print(f'{len(data["records"])} frozen sources/revision chains verified; no training/materialization')
 
-if __name__=='__main__':raise SystemExit(run_cli(main))
+
+if __name__ == '__main__':
+    raise SystemExit(run_cli(main))

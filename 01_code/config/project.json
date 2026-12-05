@@ -8,7 +8,7 @@
     "dataset_dir": "E:\\Mo_Hinh_Train\\04_datasets"
   },
   "device": "cpu",
-  "threads": 4,
+  "threads": 2,
   "training_enabled": false,
   "dataset_materialization_enabled": false,
   "external_pretrained_allowed": false,

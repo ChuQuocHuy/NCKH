@@ -1,9 +1,16 @@
 import json
+import shutil
+import tempfile
+import unicodedata
+import unittest
+from pathlib import Path
 from unittest.mock import patch
 from tests.support import FixtureCase
 from core.dataset import (validate, parse_label, load_yaml, preparation_plan,
-                          images_in_split, label_path, training_data_gate)
-from core.runtime import NAMES, sha256
+                          images_in_split, label_path, training_data_gate,
+                          _known_recording_id)
+from core.review import create_session, save_decision, export_manifest
+from core.runtime import CLEAN_DATASETS_DIR, NAMES, read_json, setup, sha256
 
 class DatasetTests(FixtureCase):
     def test_valid_detection_and_background(self):
@@ -185,3 +192,240 @@ class PreparationTests(FixtureCase):
         self.assertFalse(result['training_started'])
         self.assertFalse(result['training_ready'])
         self.assertEqual((sha256(a), sha256(al)), frozen)
+
+    def test_known_recording_id_filters_vietnamese_and_unknown_placeholders(self):
+        unknown_values = [
+            'chưa xác định',
+            'Chưa Xác Định',
+            'CHUA XAC DINH',
+            unicodedata.normalize('NFD', 'chưa xác định'),
+            '  chưa xác định  ',
+            'unknown',
+            'UNKNOWN',
+            'unverified',
+            'N/A',
+            'n/a',
+            'none',
+            'None',
+            'ch?a x?c ??nh',
+            '',
+            '   ',
+            None,
+            123,
+        ]
+        for value in unknown_values:
+            with self.subTest(unknown=value):
+                self.assertFalse(_known_recording_id(value))
+
+        valid_values = ['session_01', 'room_a_cam1', 'scene-a', 'grp_train', 'phong_thi_01']
+        for value in valid_values:
+            with self.subTest(valid=value):
+                self.assertTrue(_known_recording_id(value))
+
+    def test_preparation_plan_treats_vietnamese_placeholder_as_unknown(self):
+        a, al = self.pair('val')
+        b, bl = self.pair('test', color=(180, 10, 30))
+        rows = [
+            self.row(a, al, split='val', original_role='validation',
+                     group_id='chưa xác định', session_id='chưa xác định'),
+            self.row(b, bl, split='test', original_role='test',
+                     group_id='Chưa Xác Định', session_id=unicodedata.normalize('NFD', 'chưa xác định')),
+        ]
+        result = preparation_plan(self.manifest(rows))
+        self.assertEqual(result['mode'], 'plan_only')
+        self.assertFalse(result['copy_performed'])
+        self.assertFalse(result['training_ready'])
+
+
+class TrainingGateTests(unittest.TestCase):
+    def setUp(self):
+        setup()
+
+    def _build_reviewed_dataset(
+        self,
+        *,
+        train_classes=(0, 1, 2, 3, 4),
+        val_classes=(0, 1, 2, 3, 4),
+        include_test=False,
+        share_group=False,
+        share_session=False,
+        duplicate_cross_split_image=False,
+        group_id=None,
+        session_id=None,
+    ):
+        import numpy as np
+        import yaml
+        from PIL import Image
+
+        temp_clean = tempfile.TemporaryDirectory(prefix='unittest_gate_', dir=CLEAN_DATASETS_DIR)
+        self.addCleanup(temp_clean.cleanup)
+        base = Path(temp_clean.name).resolve()
+        self.assertTrue(base.is_relative_to(CLEAN_DATASETS_DIR))
+
+        splits_spec = [('train', train_classes, 'train_candidate'), ('val', val_classes, 'validation')]
+        if include_test:
+            splits_spec.append(('test', (0, 1), 'test'))
+
+        intake_rows = []
+        target_classes_by_image = {}
+        first_train_image = None
+        seed = 100
+        for split, classes, original_role in splits_spec:
+            img_dir = base / split / 'images'
+            lbl_dir = base / split / 'labels'
+            img_dir.mkdir(parents=True, exist_ok=True)
+            lbl_dir.mkdir(parents=True, exist_ok=True)
+            for idx, cid in enumerate(classes):
+                seed += 37
+                img_path = img_dir / f'{split}_c{cid}_{idx}.png'
+                if duplicate_cross_split_image and split == 'val' and idx == 0 and first_train_image is not None:
+                    shutil.copyfile(first_train_image, img_path)
+                else:
+                    arr = np.random.default_rng(seed).integers(0, 256, (64, 64, 3), dtype=np.uint8)
+                    Image.fromarray(arr).save(img_path)
+                if split == 'train' and first_train_image is None:
+                    first_train_image = img_path
+                target_classes_by_image[str(img_path.resolve())] = cid
+                intake_rows.append({
+                    'image': str(img_path),
+                    'dataset_id': 'synthetic_gate_v1',
+                    'source_id': 'synthetic_gate_source',
+                    'session_id': session_id if session_id is not None else ('sess_shared' if share_session else f'sess_{split}'),
+                    'group_id': group_id if group_id is not None else ('grp_shared' if share_group else f'grp_{split}'),
+                    'scene_id': f'scene_{split}',
+                    'person_ids': [f'person_{split}_{idx}'],
+                    'split': split,
+                    'original_role': original_role,
+                    'approved': False,
+                    'training_accepted': False,
+                })
+
+        intake_path = base / 'intake_manifest.json'
+        intake_path.write_text(json.dumps(intake_rows, indent=2), encoding='utf-8')
+
+        session = create_session(intake_path)
+        self.addCleanup(shutil.rmtree, session, ignore_errors=True)
+        session_data = read_json(session / 'session.json')
+        for rec in session_data['records']:
+            cid = target_classes_by_image[str(Path(rec['image']).resolve())]
+            kept = [{
+                'object_id': 'b0001',
+                'class_id': cid,
+                'xyxy_px': [16.0, 16.0, 48.0, 48.0],
+                'action': 'keep',
+            }]
+            save_decision(
+                session,
+                rec['item_id'],
+                kept,
+                status='approved',
+                reviewer='gate_reviewer_unit',
+                all_people_checked=True,
+                people_count=len(kept),
+                notes='verified synthetic fixture',
+            )
+
+        exported = export_manifest(session)
+        manifest_path = base / 'manifest.json'
+        shutil.copyfile(exported, manifest_path)
+        exported_rows = read_json(manifest_path)
+
+        # Materialize the exact reviewed annotations onto the disk YOLO labels/ directory.
+        for row in exported_rows:
+            shutil.copyfile(row['label'], label_path(row['image']))
+
+        yaml_cfg = {
+            'path': str(base),
+            'train': 'train/images',
+            'val': 'val/images',
+            'nc': 5,
+            'names': list(NAMES),
+        }
+        if include_test:
+            yaml_cfg['test'] = 'test/images'
+        data_yaml = base / 'data.yaml'
+        data_yaml.write_text(yaml.safe_dump(yaml_cfg), encoding='utf-8')
+        return base, data_yaml, session, exported_rows
+
+    def test_valid_reviewed_dataset_passes_and_freezes_disk_and_ledger_labels(self):
+        base, data_yaml, _, rows = self._build_reviewed_dataset(include_test=True)
+        result = training_data_gate(data_yaml)
+        self.assertTrue(result['passed'])
+        self.assertEqual(result['splits_verified'], ['test', 'train', 'val'])
+        self.assertTrue(all(result['checks'].values()))
+
+        frozen = result['frozen_inputs']
+        self.assertEqual(frozen[str(data_yaml)], sha256(data_yaml))
+        self.assertEqual(frozen[str(base / 'manifest.json')], sha256(base / 'manifest.json'))
+        for row in rows:
+            actual_label = label_path(row['image'])
+            ledger_label = Path(row['label']).resolve()
+            self.assertNotEqual(actual_label, ledger_label)
+            self.assertEqual(frozen[str(Path(row['image']).resolve())], row['image_sha256'])
+            self.assertEqual(frozen[str(actual_label)], row['label_sha256'])
+            self.assertEqual(frozen[str(ledger_label)], row['label_sha256'])
+            self.assertEqual(frozen[str(Path(row['review_decision']).resolve())], row['review_decision_sha256'])
+
+    def test_tampered_disk_yolo_label_rejected_even_when_image_and_ledger_unchanged(self):
+        base, data_yaml, _, rows = self._build_reviewed_dataset()
+        self.assertTrue(training_data_gate(data_yaml)['passed'])
+
+        target = next(r for r in rows if r['split'] == 'train')
+        image_path = Path(target['image']).resolve()
+        ledger_label = Path(target['label']).resolve()
+        disk_label = label_path(image_path)
+        manifest_path = base / 'manifest.json'
+
+        before_hashes = (sha256(image_path), sha256(ledger_label), sha256(manifest_path))
+        # Modify ONLY the on-disk YOLO label while preserving valid syntax and all 5 classes.
+        disk_label.write_text('0 0.45 0.55 0.25 0.25\n', encoding='utf-8')
+
+        self.assertEqual((sha256(image_path), sha256(ledger_label), sha256(manifest_path)), before_hashes)
+        self.assertTrue(validate(data_yaml)['technical_passed'])
+        self.assertTrue(preparation_plan(manifest_path)['review_ledger_verified'])
+        with self.assertRaisesRegex(ValueError, 'YOLO label SHA-256'):
+            training_data_gate(data_yaml)
+
+    def test_missing_class_in_train_or_val_rejected(self):
+        for label_case, kwargs in [
+            ('train_missing_passingNotes', {'train_classes': (0, 1, 2, 4), 'val_classes': (0, 1, 2, 3, 4)}),
+            ('val_missing_passingNotes', {'train_classes': (0, 1, 2, 3, 4), 'val_classes': (0, 1, 2, 4)}),
+        ]:
+            with self.subTest(case=label_case):
+                _, data_yaml, _, _ = self._build_reviewed_dataset(**kwargs)
+                with self.assertRaisesRegex(ValueError, 'five classes'):
+                    training_data_gate(data_yaml)
+
+    def test_cross_split_duplicate_image_rejected(self):
+        _, data_yaml, _, _ = self._build_reviewed_dataset(duplicate_cross_split_image=True)
+        with self.assertRaisesRegex(ValueError, 'duplicate|leakage'):
+            training_data_gate(data_yaml)
+
+    def test_cross_split_group_or_session_leak_rejected(self):
+        for label_case, kwargs, pattern in [
+            ('shared_group', {'share_group': True}, 'Scene group'),
+            ('shared_session', {'share_session': True}, 'Session/scene'),
+        ]:
+            with self.subTest(case=label_case):
+                _, data_yaml, _, _ = self._build_reviewed_dataset(**kwargs)
+                with self.assertRaisesRegex(ValueError, pattern):
+                    training_data_gate(data_yaml)
+
+    def test_protected_catalog_image_in_train_rejected(self):
+        _, data_yaml, _, rows = self._build_reviewed_dataset()
+        train_hash = next(r['image_sha256'] for r in rows if r['split'] == 'train')
+        with patch('core.dataset.reserved_validation_hashes', return_value={train_hash}):
+            with self.assertRaisesRegex(ValueError, 'Reserved'):
+                training_data_gate(data_yaml)
+
+    def test_training_data_gate_marks_vietnamese_placeholder_unverified_independence(self):
+        for case_name, kwargs in [
+            ('nfc_group_and_session', {'group_id': 'chưa xác định', 'session_id': 'chưa xác định'}),
+            ('nfd_session_only', {'session_id': unicodedata.normalize('NFD', 'chưa xác định')}),
+            ('ascii_folded_group', {'group_id': 'CHUA XAC DINH'}),
+        ]:
+            with self.subTest(case=case_name):
+                _, data_yaml, _, _ = self._build_reviewed_dataset(**kwargs)
+                result = training_data_gate(data_yaml)
+                self.assertTrue(result['passed'])
+                self.assertFalse(result['checks']['scene_group_independence_verified'])

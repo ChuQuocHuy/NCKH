@@ -9,5 +9,6 @@
     "**/*.pyc": true,
     "**/*.cache": true
   },
-  "explorer.compactFolders": false
+  "explorer.compactFolders": false,
+  "git.ignoreLimitWarning": true
 }

@@ -45,7 +45,7 @@ def main(argv=None):
     parser.add_argument(
         'task',
         choices=['unit', 'validate', 'evaluate', 'env', 'audit'],
-        help='Tac vu kiem thu can chay',
+        help='Tac vu kiem thu can chay (evaluate ho tro --independent-test)',
     )
     parser.add_argument('args', nargs=argparse.REMAINDER, help='Tham so truyen tiep cho lenh con (vi du --help)')
     parsed = parser.parse_args(argv)

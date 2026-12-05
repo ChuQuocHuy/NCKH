@@ -6,11 +6,11 @@ from core.dataset import EXTS
 from core.models import load_model
 VIDEO_EXTS = {'.mp4', '.avi', '.mov', '.mkv', '.webm'}
 
-def predict_source(source, weights=None, conf=None):
+def predict_source(source, weights=None, conf=None, iou=None):
     source = on_e(source)
     if not source.is_file() or source.suffix.lower() not in EXTS | VIDEO_EXTS:
         raise ValueError('Use one existing local image/video; no URLs, cameras or dataset directories')
-    options = inference_options(conf=conf)
+    options = inference_options(conf=conf, iou=iou)
     original_hash = sha256(source)
     model, path = load_model(weights)
     run = new_run('predict')
@@ -52,8 +52,9 @@ def main(argv=None):
     parser.add_argument('--source', required=True)
     parser.add_argument('--weights')
     parser.add_argument('--conf', type=float, default=None, help='Override config/project.json inference confidence')
+    parser.add_argument('--iou', type=float, default=None, help='Override config/project.json inference NMS IoU')
     args = parser.parse_args(argv)
-    print(predict_source(args.source, args.weights, args.conf))
+    print(predict_source(args.source, args.weights, args.conf, args.iou))
 
 if __name__ == '__main__':
     raise SystemExit(run_cli(main))

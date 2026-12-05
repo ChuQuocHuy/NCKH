@@ -1,7 +1,11 @@
 {
   "width": 640,
   "height": 480,
-  "ai_rest_seconds": 0.5,
+  "iou": 0.45,
+  "min_hits": 1,
+  "filter_window": 4,
+  "ai_rest_seconds": 0.25,
+  "target_fps": 15,
   "max_frame_age_seconds": 1.0,
   "max_detection_age_seconds": 1.0,
   "disconnect_timeout_seconds": 5.0,

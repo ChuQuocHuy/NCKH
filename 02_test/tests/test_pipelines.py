@@ -3,16 +3,20 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from tests.support import FixtureCase
-from core.runtime import HOME, CLEAN_DATASETS_DIR, NAMES, sha256, load_config, offline
+from core.runtime import HOME, CLEAN_DATASETS_DIR, NAMES, sha256, load_config, offline, on_e
 from core.audit import inspect_project
 from scripts import train, predict
 from core import evaluation
+
+
+def _selected_model_path():
+    return on_e(load_config('project')['selected_model'])
 
 class FineTunePlanTests(FixtureCase):
     def test_outline_uses_selected_internal_checkpoint_without_training(self):
         with patch.object(train, 'load_model') as loader:
             plan = train.build_training_plan(epochs=12, patience=4)
-        self.assertEqual(plan['checkpoint'],str(HOME/'models/selected_5behaviors_20261022.pt'))
+        self.assertEqual(plan['checkpoint'],str(_selected_model_path()))
         self.assertFalse(plan['training_started'])
         self.assertIsNone(plan['data_gate'])
         loader.assert_not_called()
@@ -50,7 +54,7 @@ class FineTunePlanTests(FixtureCase):
         model.train.assert_called_once()
         kwargs = model.train.call_args.kwargs
         for key,value in dict(workers=0,device='cpu',amp=False,fliplr=0.0,flipud=0.0,
-                              resume=False,exist_ok=False,cache=False,pretrained=False).items():
+                              resume=False,exist_ok=False,cache=False,pretrained=plan['checkpoint']).items():
             self.assertEqual(kwargs[key],value)
         self.assertEqual(kwargs['epochs'],12)
         self.assertEqual(kwargs['patience'],4)
@@ -82,7 +86,7 @@ class EvaluationTests(FixtureCase):
         box = SimpleNamespace(ap_class_index=list(range(5)),mp=.2,mr=.3,map50=.1,map=.05,
                               class_result=lambda i:(.2,.3,.1,.05))
         model = SimpleNamespace(val=Mock(return_value=SimpleNamespace(box=box)))
-        checkpoint = HOME/'models/selected_5behaviors_20261022.pt'
+        checkpoint = _selected_model_path()
         with patch.object(evaluation,'require_clean_dataset'), patch.object(evaluation,'validate',return_value=self.audit()), \
              patch.object(evaluation,'load_model',return_value=(model,checkpoint)) as loader, \
              patch.object(evaluation,'new_run',return_value=self.root/'evaluation'):
@@ -94,6 +98,28 @@ class EvaluationTests(FixtureCase):
         self.assertFalse(result['independent_test'])
         self.assertIn('NOT independent test',result['scope'])
         self.assertEqual([r['name'] for r in result['per_class']],list(NAMES))
+        self.assertTrue(Path(kwargs['data']).is_relative_to(run))
+        self.assertFalse((run / '_eval_dataset_copy').exists())
+        self.assertTrue(result['isolated_eval_copy_cleaned'])
+        self.assertEqual(result['source_cache_files_created'], [])
+
+    def test_evaluation_detects_unexpected_source_cache_file_and_cleans_copy(self):
+        data = self.yaml(val='val/images')
+        box = SimpleNamespace(ap_class_index=list(range(5)),mp=.2,mr=.3,map50=.1,map=.05,
+                              class_result=lambda i:(.2,.3,.1,.05))
+        def leaky_val(**kwargs):
+            (self.root / 'val').mkdir(parents=True, exist_ok=True)
+            (self.root / 'val' / 'labels.cache').write_bytes(b'leak')
+            return SimpleNamespace(box=box)
+        model = SimpleNamespace(val=Mock(side_effect=leaky_val))
+        checkpoint = _selected_model_path()
+        fake_run = self.root/'evaluation_leak_check'
+        with patch.object(evaluation,'require_clean_dataset'), patch.object(evaluation,'validate',return_value=self.audit()), \
+             patch.object(evaluation,'load_model',return_value=(model,checkpoint)), \
+             patch.object(evaluation,'new_run',return_value=fake_run), \
+             self.assertRaisesRegex(RuntimeError, 'cache'):
+            evaluation.evaluate(data)
+        self.assertFalse((fake_run / '_eval_dataset_copy').exists())
 
     def test_missing_validation_class_rejected_before_model_load(self):
         data = self.yaml(val='val/images')
@@ -119,7 +145,7 @@ class PredictionTests(FixtureCase):
         before = sha256(image),sha256(label)
         model = SimpleNamespace(predict=Mock(return_value=iter([SimpleNamespace(boxes=[])])))
         (self.root/'proposal_output').mkdir()
-        with patch.object(predict,'load_model',return_value=(model,HOME/'models/selected_5behaviors_20261022.pt')), \
+        with patch.object(predict,'load_model',return_value=(model,_selected_model_path())), \
              patch.object(predict,'new_run',return_value=self.root/'proposal_output'):
             run = predict.predict_source(image)
         result=json.loads((run/'prediction.json').read_text())
@@ -137,7 +163,7 @@ class PredictionTests(FixtureCase):
         stream=(SimpleNamespace(boxes=[]) for _ in range(3))
         model=SimpleNamespace(predict=Mock(return_value=stream))
         (self.root/'video_proposals').mkdir()
-        with patch.object(predict,'load_model',return_value=(model,HOME/'models/selected_5behaviors_20261022.pt')), \
+        with patch.object(predict,'load_model',return_value=(model,_selected_model_path())), \
              patch.object(predict,'new_run',return_value=self.root/'video_proposals'):
             run=predict.predict_source(video)
         self.assertEqual(json.loads((run/'prediction.json').read_text())['frames'],3)
@@ -173,12 +199,58 @@ class MediaCpuSmokeTests(FixtureCase):
         (base/'val/labels/toy.txt').write_text(''.join(f'{i} .5 .5 .2 .2\n' for i in range(5)),encoding='utf-8')
         data=base/'data.yaml'
         data.write_text(yaml.safe_dump({'path':str(base),'train':None,'val':'val/images','nc':5,'names':list(NAMES)}),encoding='utf-8')
+        frozen_hashes = {
+            str(data): sha256(data),
+            str(base/'val/images/toy.png'): sha256(base/'val/images/toy.png'),
+            str(base/'val/labels/toy.txt'): sha256(base/'val/labels/toy.txt'),
+        }
         with patch.object(evaluation,'load_model',return_value=(self.model,self.path)):
             run,result=evaluation.evaluate(data)
         self.assertEqual(len(result['per_class']),5)
         self.assertFalse(result['independent_test'])
         self.assertEqual(result['config']['device'],'cpu')
         self.assertFalse(result['training_started'])
+        self.assertTrue(result['isolated_eval_copy_cleaned'])
+        self.assertEqual(result['source_cache_files_created'], [])
+        self.assertFalse((run / '_eval_dataset_copy').exists())
+        self.assertEqual(list(base.rglob('*.cache')), [])
+        for file_path, expected_hash in frozen_hashes.items():
+            self.assertEqual(sha256(file_path), expected_hash)
+
+    def test_real_cpu_validation_with_txt_list_leaves_zero_cache_in_source_dataset(self):
+        import tempfile
+        import yaml
+        import numpy as np
+        from PIL import Image
+        temporary = tempfile.TemporaryDirectory(prefix='unittest_eval_txt_',dir=CLEAN_DATASETS_DIR)
+        base=Path(temporary.name).resolve()
+        self.assertTrue(base.is_relative_to(CLEAN_DATASETS_DIR))
+        self.addCleanup(temporary.cleanup)
+        (base/'images').mkdir(parents=True)
+        (base/'labels').mkdir()
+        img_path = base/'images/toy_list.png'
+        lbl_path = base/'labels/toy_list.txt'
+        Image.fromarray(np.random.default_rng(7).integers(0,256,(64,64,3),dtype=np.uint8)).save(img_path)
+        lbl_path.write_text(''.join(f'{i} .5 .5 .2 .2\n' for i in range(5)),encoding='utf-8')
+        val_list = base/'val.txt'
+        val_list.write_text(str(img_path) + '\n', encoding='utf-8')
+        data = base/'data.yaml'
+        data.write_text(yaml.safe_dump({'path':str(base),'train':None,'val':'val.txt','nc':5,'names':list(NAMES)}),encoding='utf-8')
+        frozen_hashes = {
+            str(data): sha256(data),
+            str(val_list): sha256(val_list),
+            str(img_path): sha256(img_path),
+            str(lbl_path): sha256(lbl_path),
+        }
+        with patch.object(evaluation,'load_model',return_value=(self.model,self.path)):
+            run,result=evaluation.evaluate(data)
+        self.assertEqual(len(result['per_class']),5)
+        self.assertTrue(result['isolated_eval_copy_cleaned'])
+        self.assertEqual(result['source_cache_files_created'], [])
+        self.assertFalse((run / '_eval_dataset_copy').exists())
+        self.assertEqual(list(base.rglob('*.cache')), [])
+        for file_path, expected_hash in frozen_hashes.items():
+            self.assertEqual(sha256(file_path), expected_hash)
 
     def test_real_cpu_inference_on_synthetic_image(self):
         image,_=self.pair('incoming')

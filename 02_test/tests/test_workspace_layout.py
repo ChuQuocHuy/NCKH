@@ -1,7 +1,11 @@
 """Verify unified 4-folder layout, isolated outputs, and symmetric main.py entrypoints."""
+from pathlib import Path
+import re
+import shutil
 import subprocess
 import sys
 import unittest
+import uuid
 from tests.support import FixtureCase
 from core import runtime
 from core.dataset import validate
@@ -41,12 +45,12 @@ class WorkspaceLayoutTests(FixtureCase):
 
     def test_role_entrypoints_work_from_workspace_root(self):
         checks = [
-            ([str(runtime.USER_DIR / 'main.py'), 'check'], 0, 'Camera not opened'),
-            ([str(runtime.TEST_DIR / 'main.py'), 'env', '--profile', 'data'], 0, 'Metadata passed: True'),
-            ([str(runtime.CODE_DIR / 'main.py'), 'train'], 0, 'No training performed'),
-            ([str(runtime.CODE_DIR / 'main.py'), 'train', '--execute'], 2, 'locked'),
+            ([str(runtime.USER_DIR / 'main.py'), 'check'], 0, 'Camera not opened', None),
+            ([str(runtime.TEST_DIR / 'main.py'), 'env', '--profile', 'data'], 0, 'Metadata passed: True', runtime.TEST_RUNS_DIR),
+            ([str(runtime.CODE_DIR / 'main.py'), 'train'], 0, 'No training performed', runtime.CODE_RUNS_DIR),
+            ([str(runtime.CODE_DIR / 'main.py'), 'train', '--execute'], 2, 'locked', None),
         ]
-        for args, expected_code, expected_text in checks:
+        for args, expected_code, expected_text, expected_run_root in checks:
             with self.subTest(args=args):
                 r = subprocess.run(
                     [sys.executable, '-B', *args],
@@ -56,11 +60,63 @@ class WorkspaceLayoutTests(FixtureCase):
                     encoding='utf-8',
                     timeout=60,
                 )
-                self.assertEqual(r.returncode, expected_code, r.stdout + r.stderr)
-                self.assertIn(expected_text, r.stdout + r.stderr)
+                combined = r.stdout + r.stderr
+                if expected_run_root is not None:
+                    matches = re.findall(r'([A-Za-z]:[/\\][^\r\n]+?[/\\](?:result|plan)\.json)', combined)
+                    self.assertEqual(len(matches), 1, f'Expected printed run artifact path in output: {combined}')
+                    run_dir = Path(matches[0]).resolve().parent
+                    self.assertEqual(run_dir.parent, expected_run_root.resolve())
+                    self.track_run_path(run_dir)
+                self.assertEqual(r.returncode, expected_code, combined)
+                self.assertIn(expected_text, combined)
+
+    def test_fixture_cleanup_preserves_parallel_worker_outputs(self):
+        token = uuid.uuid4().hex[:10]
+        foreign_pre = []
+        foreign_during = []
+        try:
+            for root in (runtime.CODE_RUNS_DIR, runtime.TEST_RUNS_DIR, runtime.USER_RUNS_DIR):
+                root.mkdir(parents=True, exist_ok=True)
+                d = root / f'other_worker_pre_{token}'
+                d.mkdir(parents=False, exist_ok=False)
+                (d / 'marker.txt').write_text('do-not-delete', encoding='utf-8')
+                foreign_pre.append(d)
+
+            class _InnerFixture(FixtureCase):
+                def runTest(self):
+                    pass
+
+            inner = _InnerFixture()
+            inner.setUp()
+            created_by_test = [
+                runtime.new_run('train_plan'),
+                runtime.new_run('unittest'),
+                runtime.new_run('predict'),
+            ]
+            for root in (runtime.CODE_RUNS_DIR, runtime.TEST_RUNS_DIR, runtime.USER_RUNS_DIR):
+                d = root / f'other_worker_live_{token}'
+                d.mkdir(parents=False, exist_ok=False)
+                (d / 'marker.txt').write_text('concurrent-worker', encoding='utf-8')
+                foreign_during.append(d)
+
+            inner.doCleanups()
+
+            for owned in created_by_test:
+                self.assertFalse(owned.exists(), f'FixtureCase failed to clean its own run: {owned}')
+            for foreign in foreign_pre + foreign_during:
+                self.assertTrue(foreign.is_dir(), f'FixtureCase deleted foreign worker output: {foreign}')
+                self.assertTrue((foreign / 'marker.txt').is_file())
+        finally:
+            for foreign in foreign_pre + foreign_during:
+                if foreign.exists():
+                    shutil.rmtree(foreign, ignore_errors=True)
 
     def test_frozen_validation_dataset_yaml_validates_in_new_location(self):
         data_yaml = runtime.CLEAN_DATASETS_DIR / 'val_5classes' / 'data.yaml'
+        if not data_yaml.is_file():
+            cfg_ds = runtime.load_config('project').get('workspace_layout', {}).get('dataset_dir')
+            if cfg_ds:
+                data_yaml = runtime.on_e(cfg_ds) / 'clean' / 'val_5classes' / 'data.yaml'
         result = validate(data_yaml)
         self.assertTrue(result['technical_passed'], result['errors'])
         self.assertEqual(result['splits']['val']['requested_images'], 122)
