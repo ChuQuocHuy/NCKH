@@ -381,6 +381,8 @@ def _validate_realtime_alert_and_object_config(value):
             raise ValueError('Invalid realtime setting: object_device_profile')
     if 'object_roi_crop' in value and type(value['object_roi_crop']) is not bool:
         raise ValueError('Invalid realtime setting: object_roi_crop')
+    if 'track_persons' in value and type(value['track_persons']) is not bool:
+        raise ValueError('Invalid realtime setting: track_persons')
     if 'desk_roi' in value and value['desk_roi'] is not None:
         parse_desk_roi(value['desk_roi'])
     if 'paper_detector_enabled' in value and type(value['paper_detector_enabled']) is not bool:
@@ -458,8 +460,10 @@ def setup():
     requested_omp = os.environ.get('OMP_NUM_THREADS', '').strip()
     if requested_omp.isdigit() and 1 <= int(requested_omp) <= threads:
         threads = int(requested_omp)
+    # Keep idle native workers asleep; this policy is local to project processes.
     os.environ.update(ULTRALYTICS_OFFLINE='true', YOLO_AUTOINSTALL='false', WANDB_MODE='disabled',
-                      COMET_MODE='DISABLED', OMP_NUM_THREADS=str(threads),
+                      COMET_MODE='DISABLED', OMP_WAIT_POLICY='PASSIVE', KMP_BLOCKTIME='0',
+                      OMP_NUM_THREADS=str(threads),
                       MKL_NUM_THREADS=str(threads), OPENBLAS_NUM_THREADS=str(threads),
                       NUMEXPR_NUM_THREADS=str(threads), VECLIB_MAXIMUM_THREADS=str(threads),
                       OPENCV_FOR_THREADS_NUM=str(threads), PYTHONDONTWRITEBYTECODE='1')

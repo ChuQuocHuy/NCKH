@@ -6,3 +6,31 @@ __pycache__/
 *.cache
 *.env
 .env.*
+
+# --- Runtime & ephemeral tool outputs ---
+01_code/.runtime/
+02_test/outputs/
+03_user/outputs/
+
+# --- Session/run outputs under 01_code/outputs (preserve tracked runner) ---
+01_code/outputs/*
+!01_code/outputs/finetune_stable_20261126_073734_UTC/
+01_code/outputs/finetune_stable_20261126_073734_UTC/*
+!01_code/outputs/finetune_stable_20261126_073734_UTC/run_authorized_training.py
+
+# --- External pretrained weights (keep tracked Head_V1.pt & selected_5behaviors_20261022.pt) ---
+01_code/models/pretrained/
+
+# --- Ephemeral dataset archives, loose root extractions & staging ---
+04_datasets/*.zip
+04_datasets/staging_*/
+04_datasets/incoming_wave*/
+04_datasets/train/
+04_datasets/valid/
+04_datasets/data.yaml
+04_datasets/README.dataset.txt
+04_datasets/README.roboflow.txt
+04_datasets/clean/_training_runtime/
+04_datasets/clean/incoming_filtered/
+04_datasets/clean/trial_200_*/
+_archive_before_delete_*/

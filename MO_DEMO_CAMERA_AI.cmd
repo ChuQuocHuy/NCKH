@@ -32,7 +32,8 @@ if "%~2"=="" goto :missing_video
 set "VID_ARG=%~2"
 if "%VID_ARG:~0,1%"=="-" goto :missing_video
 echo [CAMERA AI] NGUON: VIDEO DEMO DU PHONG - KHONG PHAI WEBCAM
-"%PY%" -B "%ENTRY%" demo --video "%~2" %3 %4 %5 %6 %7 %8 %9
+call :collect_extra %*
+"%PY%" -B "%ENTRY%" demo --video "%~2"%EXTRA_ARGS%
 exit /b %ERRORLEVEL%
 
 :camera
@@ -41,7 +42,8 @@ set "CAM_IDX=%~2"
 if "%CAM_IDX:~0,1%"=="-" goto :invalid_camera
 echo [CAMERA AI] WEBCAM TRUC TIEP - camera %CAM_IDX%
 echo AI chi dua dau hieu ho tro giam thi - khong ket luan gian lan.
-"%PY%" -B "%ENTRY%" camera --camera "%CAM_IDX%" %3 %4 %5 %6 %7 %8 %9
+call :collect_extra %*
+"%PY%" -B "%ENTRY%" camera --camera "%CAM_IDX%"%EXTRA_ARGS%
 set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" goto :camera_failed
 exit /b %RC%
@@ -74,6 +76,16 @@ echo [LOI] Chi so camera khong hop le sau --camera: "%CAM_IDX%" ^(phai la so ngu
 echo Dung --help de xem huong dan.
 exit /b 2
 
+:collect_extra
+set "EXTRA_ARGS="
+shift
+shift
+:collect_extra_loop
+if "%~1"=="" exit /b 0
+set EXTRA_ARGS=%EXTRA_ARGS% %1
+shift
+goto :collect_extra_loop
+
 :show_help
 echo ============================================================================
 echo   MO_DEMO_CAMERA_AI.cmd - Trinh mo demo Camera AI 5 hanh vi (CPU / Offline)
@@ -97,8 +109,12 @@ echo                            --alert-cooldown 5.0 --save-alert-evidence
 echo         Vat tra cuu ^(Dien thoai/Cam tay/Sach^): --object-detector auto^|on^|off
 echo                            --device-profile exam_items^|exam_clean^|handheld^|phone --object-conf 0.25
 echo                            --object-imgsz 640 --object-roi-crop on^|off --object-every-n 3
-echo         Giay thi ^& giay nho nghi van: --paper-detector on^|off --paper-max-ratio 0.55
+echo         Giay thi ^& giay nho nghi van: --paper-detector on^|off --paper-every-frame on^|off --paper-max-ratio 0.55
 echo                            --desk-roi "0.05,0.40,0.95,1.0" ^(luon boc dau ngoac kep voi gia tri co , hoac =^)
+echo         Bat nhanh vat the ^(Wave 5^): --object-confirm-frames 2 --object-confirm-seconds 0.15
+echo                            --fast-burst on^|off --desk-motion-trigger on^|off
+echo         Goi cau hinh nhanh ^& theo doi tung nguoi: --preset default^|recommended^|exam_fast^|exam_research --track-persons on^|off
+echo         Nghien cuu Wave 6 ^(MM-RED + Proactive^): --evasive-detector on^|off --proactive-desk-crop on^|off --paper-veto on^|off --seat-anchor on^|off --cpu-budget-ms 70
 echo.
 echo     MO_DEMO_CAMERA_AI.cmd --video "E:\duong_dan\demo_backup_5behaviors.avi"
 echo         Chay che do video demo du phong ^(luon hien nhan NGUON: VIDEO DEMO DU PHONG^).

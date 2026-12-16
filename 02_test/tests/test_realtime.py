@@ -2809,7 +2809,8 @@ class Wave2PaperClassConfAndObservabilityTests(FixtureCase):
         cmd_bytes = _LAUNCHER_PATH.read_bytes()
         self.assertTrue(all(b < 128 for b in cmd_bytes))
         cmd_text = cmd_bytes.decode('ascii')
-        self.assertIn('%3 %4 %5 %6 %7 %8 %9', cmd_text)
+        self.assertIn(':collect_extra', cmd_text)
+        self.assertIn('shift', cmd_text)
         self.assertIn('--class-conf', cmd_text)
         self.assertIn('--object-imgsz', cmd_text)
 

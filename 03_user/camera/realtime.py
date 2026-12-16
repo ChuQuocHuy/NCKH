@@ -66,6 +66,8 @@ from camera.alerts import (
     ALERT_BADGE_NORMAL,
     ALERT_BADGE_SUSPECT,
     ALERT_CATEGORIES,
+    ALERT_CATEGORY_LOOKUP_ITEM,
+    ALERT_CATEGORY_PAPER_SUSPECT,
     ALERT_LEVEL_CONFIRMED,
     ALERT_LEVEL_NORMAL,
     ALERT_LEVEL_SUSPECT,
@@ -77,6 +79,17 @@ from camera.alerts import (
     save_alert_evidence_pair,
     validate_alert_config,
     write_evidence_manifest,
+)
+from camera.fast_burst import (
+    BurstVerifyController,
+    DEFAULT_BURST_IMGSZ,
+    DEFAULT_HYSTERESIS_KEEP_CONF,
+    DeskMotionTrigger,
+    PeakEvidenceBuffer,
+    TransientSuspectLogger,
+    apply_spatial_hysteresis,
+    build_localized_burst_crop,
+    map_burst_crop_boxes,
 )
 # Public exam-paper / small-paper detector re-exports from camera.paper_monitor
 from camera.paper_monitor import (
@@ -98,6 +111,123 @@ from camera.object_roi import (
     nms_roi_object_boxes,
     offset_roi_object_boxes,
 )
+from camera.mm_red import (
+    DEFAULT_MM_RED_CONFIG,
+    MMRed3of4Detector,
+    validate_mm_red_config,
+)
+from camera.proactive_desk import (
+    ClosedLoopCpuGovernor,
+    DEFAULT_TORSO90_IMGSZ,
+    PROACTIVE_CELL_PHONE_CLASS_ID,
+    ProactiveSeatScheduler,
+    is_paper_veto_detection,
+)
+from camera.tracker import (
+    DEFAULT_CONTAINMENT_DEDUPE_THRESHOLD,
+    DEFAULT_SEAT_MAX_MISSING,
+    DEFAULT_SEAT_MIN_CONFIRM_HITS,
+    DEFAULT_SEAT_REACQUIRE_RATIO,
+    SimpleIoUTracker,
+)
+
+PRESET_CHOICES = ('default', 'recommended', 'exam_fast', 'exam_research')
+FAST_BURST_AI_REST_SECONDS = 0.01
+PILOT_CHECKPOINT_SHA256 = '3235b05ad368a4b9186a54327d079afb554fed700f96e46c6ecfc6fbb295c712'
+PILOT_CHECKPOINT_HUD_NOTE = 'PILOT 3235b05a'
+RECOMMENDED_PRESET_SETTINGS = {
+    'object_device_profile': 'exam_clean',
+    'object_detector_mode': 'on',
+    'object_imgsz': 640,
+    'object_conf': 0.25,
+    'object_every_n_calls': 3,
+    'object_roi_crop': False,
+    'paper_detector_enabled': True,
+    'save_alert_evidence': True,
+    'track_persons': True,
+}
+EXAM_FAST_PRESET_SETTINGS = {
+    **RECOMMENDED_PRESET_SETTINGS,
+    'ai_rest_seconds': 0.04,
+    'object_every_n_calls': 2,
+    'object_confirm_frames': 2,
+    'object_confirm_seconds': 0.15,
+    'paper_every_frame': True,
+    'fast_burst_enabled': True,
+    'desk_motion_trigger_enabled': True,
+}
+EXAM_RESEARCH_DEFAULT_CLASS_CONF = {
+    'leftSideMove': 0.35,
+    'rightSideMove': 0.60,
+}
+EXAM_RESEARCH_PRESET_SETTINGS = {
+    **EXAM_FAST_PRESET_SETTINGS,
+    'object_every_n_calls': 3,
+    'evasive_detector_enabled': True,
+    'evasive_p0': 0.03,
+    'evasive_threshold_a': 47424.0,
+    'evasive_g_ref': 6,
+    'proactive_desk_crop_enabled': True,
+    'paper_veto_enabled': True,
+    'seat_anchor_enabled': True,
+    'cpu_budget_ms': 70.0,
+    'class_conf': dict(EXAM_RESEARCH_DEFAULT_CLASS_CONF),
+}
+
+
+def apply_realtime_preset(cfg, preset=None):
+    """Apply an opt-in realtime preset overlay without mutating cfg; default preserves 100% legacy settings."""
+    resolved = 'default' if preset is None else str(preset)
+    if resolved not in PRESET_CHOICES:
+        raise ValueError(f'--preset must be one of: {", ".join(PRESET_CHOICES)}')
+    base = dict(cfg or {})
+    if resolved == 'recommended':
+        return {**base, **RECOMMENDED_PRESET_SETTINGS}, resolved
+    if resolved == 'exam_fast':
+        return {**base, **EXAM_FAST_PRESET_SETTINGS}, resolved
+    if resolved == 'exam_research':
+        return {
+            **base, **EXAM_RESEARCH_PRESET_SETTINGS,
+            'class_conf': dict(EXAM_RESEARCH_DEFAULT_CLASS_CONF),
+        }, resolved
+    return base, resolved
+
+
+def detect_pilot_checkpoint_warning(weights_path):
+    """Return console + compact HUD warning metadata when weights match legacy Pilot 3235b05a."""
+    empty = {'is_pilot': False, 'console_warning': None, 'hud_note': None}
+    if weights_path is None:
+        return empty
+    try:
+        path = Path(weights_path)
+        if not path.is_file():
+            return empty
+        digest = sha256(path).lower()
+    except OSError:
+        return empty
+    if digest != PILOT_CHECKPOINT_SHA256:
+        return empty
+    msg = (
+        '[CANH BAO] Dang dung checkpoint Pilot cu (3235b05a / selected_5behaviors_20261022.pt). '
+        'Khuyen nghi truyen --weights toi checkpoint da fine-tune moi hon hoac promote model moi.'
+    )
+    return {'is_pilot': True, 'console_warning': msg, 'hud_note': PILOT_CHECKPOINT_HUD_NOTE}
+
+
+def _apply_tracking_step(tracker, safe_beh, safe_objs):
+    if tracker is None:
+        return None, safe_objs
+    return tracker.assign_detections(safe_beh, safe_objs)
+
+
+def _resolve_match_track_ids(ctx, match):
+    if ctx.get('tracker') is None or not match.get('matched'):
+        return None
+    track_slot = ctx['track_predictions'].get()
+    if track_slot is None or track_slot[0] != match.get('pred_frame_id'):
+        return None
+    tids = track_slot[3]
+    return list(tids) if isinstance(tids, (list, tuple)) and len(tids) == len(match['boxes']) else None
 
 
 class Latest:
@@ -356,7 +486,10 @@ def _sanitize_object_boxes(raw_objects, frame_shape):
         cx2, cy2 = max(0, min(w - 1, int(round(x2)))), max(0, min(h - 1, int(round(y2))))
         if cx2 <= cx1 or cy2 <= cy1:
             continue
-        safe.append({'xyxy': [cx1, cy1, cx2, cy2], 'class_id': cid, 'class_name': cls_name, 'confidence': conf})
+        entry = {'xyxy': [cx1, cy1, cx2, cy2], 'class_id': cid, 'class_name': cls_name, 'confidence': conf}
+        if item.get('track_id'):
+            entry['track_id'] = str(item['track_id'])
+        safe.append(entry)
     return safe
 
 
@@ -498,10 +631,401 @@ def _iter_offline_frames(frames_source, frame_interval_seconds):
             yield auto_id, (auto_id - 1) * float(frame_interval_seconds), item
 
 
+def _resolve_optional_bool_flag(cfg, key, value, *, default=False):
+    raw = cfg.get(key, default) if value is None else value
+    if type(raw) is not bool:
+        raise ValueError(f'{key} must be a boolean')
+    return raw
+
+
+def _alert_evidence_key(per_person_tracking, cls_name, track_id=None):
+    return (track_id, cls_name) if per_person_tracking else cls_name
+
+
+def _make_suspect_drop_handler(transient_logger, peak_buffer, per_person_tracking):
+    def _handle_dropped_suspect(dropped):
+        cls_name = dropped.get('class_name')
+        tid = dropped.get('track_id')
+        if peak_buffer is not None and cls_name:
+            peak_buffer.pop_peak(_alert_evidence_key(per_person_tracking, cls_name, tid))
+        if transient_logger is not None and dropped.get('category') in (
+            ALERT_CATEGORY_LOOKUP_ITEM, ALERT_CATEGORY_PAPER_SUSPECT,
+        ):
+            transient_logger.record(
+                class_name=cls_name,
+                peak_conf=dropped.get('peak_confidence', 0.0),
+                frame_id=dropped.get('peak_frame_id'),
+                bbox_xyxy=dropped.get('bbox_xyxy'),
+                started_at_utc=dropped.get('started_at_utc'),
+                duration_seconds=dropped.get('duration_seconds', 0.0),
+                track_id=tid,
+            )
+
+    return _handle_dropped_suspect
+
+
+def _record_fresh_peak_evidence(
+    peak_buffer, alert_engine, *, raw_frame, frame_id, safe_boxes, safe_objects,
+    behavior_track_ids, elapsed_ms, now, lookup_is_fresh, paper_is_fresh,
+):
+    if peak_buffer is None or not alert_engine.config['save_alert_evidence'] or not hasattr(raw_frame, 'copy'):
+        return
+    per_person = alert_engine.per_person_tracking
+    alertable = alert_engine._alertable_set
+    best_by_key = {}
+    tids = behavior_track_ids if isinstance(behavior_track_ids, (list, tuple)) else ()
+    for idx, item in enumerate(safe_boxes or ()):
+        _, cid, conf = item
+        if type(cid) is int and 0 <= cid < len(NAMES):
+            cls_name = NAMES[cid]
+            if cls_name in alertable:
+                tid = str(tids[idx]) if idx < len(tids) and tids[idx] else None
+                key = _alert_evidence_key(per_person, cls_name, tid)
+                if float(conf) > best_by_key.get(key, -1.0):
+                    best_by_key[key] = float(conf)
+    for item in safe_objects or ():
+        if not isinstance(item, dict):
+            continue
+        cls_name = str(item.get('class_name', ''))
+        if cls_name not in alertable:
+            continue
+        cat = alert_category_for_class(cls_name)
+        if (cat == ALERT_CATEGORY_LOOKUP_ITEM and not lookup_is_fresh) or (
+            cat == ALERT_CATEGORY_PAPER_SUSPECT and not paper_is_fresh
+        ):
+            continue
+        tid = str(item['track_id']) if item.get('track_id') else None
+        key = _alert_evidence_key(per_person, cls_name, tid)
+        conf_val = float(item.get('confidence', 0.0))
+        if conf_val > best_by_key.get(key, -1.0):
+            best_by_key[key] = conf_val
+    for key, conf_val in best_by_key.items():
+        peak_buffer.record_peak(
+            key, conf=conf_val, raw_frame=raw_frame, frame_id=frame_id,
+            safe_boxes=safe_boxes, safe_objects=safe_objects,
+            behavior_track_ids=behavior_track_ids, elapsed_ms=elapsed_ms, now=now,
+        )
+
+
+def _update_burst_post_eval(burst_ctrl, alert_snap, tracked_objs, *, lookup_is_fresh, burst_was_active, now):
+    if burst_ctrl is None:
+        return
+    open_lookup = {
+        c for c in alert_snap.get('suspect_classes', ())
+        if c not in NON_ALERTABLE_CLASSES and alert_category_for_class(c) == ALERT_CATEGORY_LOOKUP_ITEM
+    }
+    matched_lookup = [
+        d for d in (tracked_objs if lookup_is_fresh else ())
+        if isinstance(d, dict)
+        and d.get('class_name') not in NON_ALERTABLE_CLASSES
+        and alert_category_for_class(d.get('class_name', '')) == ALERT_CATEGORY_LOOKUP_ITEM
+    ]
+    if burst_was_active:
+        suspect_matches = (
+            [d for d in matched_lookup if d.get('class_name') in open_lookup]
+            if open_lookup else matched_lookup
+        )
+        burst_ctrl.record_burst_result(now, suspect_matches, had_suspects=bool(open_lookup))
+    elif open_lookup and lookup_is_fresh:
+        seeds = [d for d in matched_lookup if d.get('class_name') in open_lookup]
+        if seeds:
+            burst_ctrl.arm(now, seeds)
+    elif not open_lookup:
+        burst_ctrl.disarm()
+
+
+def _compute_ai_rest_seconds(ctx, now):
+    base_rest = float(ctx['cfg']['ai_rest_seconds'])
+    burst_ctrl = ctx.get('burst_ctrl')
+    if burst_ctrl is not None and burst_ctrl.is_active(now):
+        return min(base_rest, FAST_BURST_AI_REST_SECONDS)
+    return base_rest
+
+
+def _build_fast_object_observability(state):
+    alert_cfg = state['alert_engine'].config
+    desk_motion = state.get('desk_motion')
+    burst_ctrl = state.get('burst_ctrl')
+    peak_buffer = state.get('peak_buffer')
+    transient_logger = state.get('transient_logger')
+    paper_every = bool(state.get('paper_every_frame', False))
+    fast_burst = bool(state.get('fast_burst_enabled', False))
+    desk_motion_on = bool(state.get('desk_motion_trigger_enabled', False))
+    return {
+        'enabled': bool(fast_burst or desk_motion_on or paper_every),
+        'paper_every_frame': paper_every,
+        'paper_ai_calls': int(state.get('paper_ai_calls', 0)),
+        'fast_burst_enabled': fast_burst,
+        'desk_motion_trigger_enabled': desk_motion_on,
+        'object_confirm_frames': alert_cfg.get('object_confirm_frames'),
+        'object_confirm_seconds': alert_cfg.get('object_confirm_seconds'),
+        'burst_imgsz': (burst_ctrl.burst_imgsz if burst_ctrl is not None else DEFAULT_BURST_IMGSZ),
+        'burst_keep_conf': DEFAULT_HYSTERESIS_KEEP_CONF,
+        'burst_ai_rest_seconds': FAST_BURST_AI_REST_SECONDS,
+        'burst_crop_calls': int(state.get('burst_crop_calls', 0)),
+        'burst_full_fallback_calls': int(state.get('burst_full_fallback_calls', 0)),
+        'motion_triggered_object_calls': int(state.get('motion_triggered_object_calls', 0)),
+        'desk_motion': (desk_motion.motion_summary() if desk_motion is not None else {'enabled': False}),
+        'burst_verify': (burst_ctrl.burst_summary() if burst_ctrl is not None else {'enabled': False}),
+        'peak_evidence': (peak_buffer.buffer_summary() if peak_buffer is not None else {'enabled': False}),
+        'transient_suspects': (
+            {**transient_logger.transient_summary(), 'records': transient_logger.get_records()}
+            if transient_logger is not None
+            else {'enabled': False, 'total_recorded': 0, 'retained_records': 0, 'records': []}
+        ),
+    }
+
+
+def _build_tracker_for_session(raw_track, *, seat_anchor_enabled=False):
+    if not raw_track:
+        return None
+    if seat_anchor_enabled:
+        return SimpleIoUTracker(
+            containment_dedupe_threshold=DEFAULT_CONTAINMENT_DEDUPE_THRESHOLD,
+            seat_anchor_mode=True,
+            min_confirm_hits=DEFAULT_SEAT_MIN_CONFIRM_HITS,
+            seat_reacquire_ratio=DEFAULT_SEAT_REACQUIRE_RATIO,
+            seat_max_missing=DEFAULT_SEAT_MAX_MISSING,
+        )
+    return SimpleIoUTracker()
+
+
+def _init_wave6_runtime_state(cfg, wave6_config, *, base_every_n):
+    wc = dict(wave6_config or {})
+    evasive_on = _resolve_optional_bool_flag(cfg, 'evasive_detector_enabled', wc.get('evasive_detector_enabled'))
+    proactive_on = _resolve_optional_bool_flag(cfg, 'proactive_desk_crop_enabled', wc.get('proactive_desk_crop_enabled'))
+    paper_veto_on = _resolve_optional_bool_flag(cfg, 'paper_veto_enabled', wc.get('paper_veto_enabled'))
+    seat_anchor_on = _resolve_optional_bool_flag(cfg, 'seat_anchor_enabled', wc.get('seat_anchor_enabled'))
+    raw_p0 = wc.get('evasive_p0') if wc.get('evasive_p0') is not None else cfg.get('evasive_p0')
+    raw_thr_a = wc.get('evasive_threshold_a') if wc.get('evasive_threshold_a') is not None else cfg.get('evasive_threshold_a')
+    raw_g_ref = wc.get('evasive_g_ref') if wc.get('evasive_g_ref') is not None else cfg.get('evasive_g_ref')
+    raw_budget = wc.get('cpu_budget_ms') if wc.get('cpu_budget_ms') is not None else cfg.get('cpu_budget_ms')
+    mm_cfg_in = {}
+    if raw_p0 is not None:
+        mm_cfg_in['p0_bound'] = raw_p0
+    if raw_thr_a is not None:
+        mm_cfg_in['threshold_a'] = raw_thr_a
+    if raw_g_ref is not None:
+        mm_cfg_in['g_ref'] = raw_g_ref
+    if evasive_on or mm_cfg_in:
+        mm_cfg = validate_mm_red_config(mm_cfg_in or None)
+    else:
+        mm_cfg = dict(DEFAULT_MM_RED_CONFIG)
+    cpu_budget_ms = None
+    if raw_budget is not None:
+        cpu_budget_ms = float(require_number(
+            raw_budget, 'cpu_budget_ms', min_val=0.0, min_inclusive=False,
+            message='cpu_budget_ms must be a positive finite number',
+        ))
+    mm_red = MMRed3of4Detector(mm_cfg) if evasive_on else None
+    proactive_scheduler = ProactiveSeatScheduler() if proactive_on else None
+    cpu_governor = (
+        ClosedLoopCpuGovernor(
+            budget_ms=cpu_budget_ms,
+            base_every_n=base_every_n,
+            throttled_every_n=max(int(base_every_n) + 1, 4),
+        )
+        if cpu_budget_ms is not None else None
+    )
+    return {
+        'evasive_detector_enabled': evasive_on,
+        'proactive_desk_crop_enabled': proactive_on,
+        'paper_veto_enabled': paper_veto_on,
+        'seat_anchor_enabled': seat_anchor_on,
+        'cpu_budget_ms': cpu_budget_ms,
+        'mm_red': mm_red,
+        'proactive_scheduler': proactive_scheduler,
+        'cpu_governor': cpu_governor,
+        'proactive_crop_calls': 0,
+        'paper_vetoed_all_paths': 0,
+    }
+
+
+def _apply_paper_veto_filter(frame, objects, *, enabled, cv2_module=None):
+    items = list(objects or ())
+    if not enabled or not items or frame is None or not hasattr(frame, 'shape'):
+        return items, 0
+    kept, vetoed_count = [], 0
+    for item in items:
+        if isinstance(item, dict) and str(item.get('class_name', '')).strip().lower() == 'cell phone':
+            xyxy = item.get('xyxy')
+            conf = float(item.get('confidence', 0.0))
+            if xyxy is not None:
+                vetoed, _ = is_paper_veto_detection(frame, xyxy, conf, cv2_module=cv2_module)
+                if vetoed:
+                    vetoed_count += 1
+                    continue
+        kept.append(item)
+    return kept, vetoed_count
+
+
+def _collect_mm_red_active_pairs(safe_beh, beh_tids, tracked_objs, *, include_all_phones, proactive_phone_tids=None):
+    active = {}
+    tids = beh_tids if isinstance(beh_tids, (list, tuple)) else ()
+    for idx, item in enumerate(safe_beh or ()):
+        coords, cid, conf = item
+        if type(cid) is int and 0 <= cid < len(NAMES):
+            cls_name = NAMES[cid]
+            if cls_name in DEFAULT_ALERTABLE_CLASSES:
+                tid = str(tids[idx]) if idx < len(tids) and tids[idx] else None
+                key = (tid, cls_name)
+                prev = active.get(key)
+                if prev is None or float(conf) > prev['confidence']:
+                    active[key] = {'bbox_xyxy': list(coords), 'confidence': float(conf)}
+    allowed_tids = set(proactive_phone_tids or ())
+    if include_all_phones or allowed_tids:
+        for item in tracked_objs or ():
+            if not isinstance(item, dict):
+                continue
+            if str(item.get('class_name', '')).strip().lower() != 'cell phone':
+                continue
+            tid = str(item['track_id']) if item.get('track_id') else None
+            if not include_all_phones and tid not in allowed_tids:
+                continue
+            key = (tid, 'cell phone')
+            conf = float(item.get('confidence', 0.0))
+            prev = active.get(key)
+            if prev is None or conf > prev['confidence']:
+                active[key] = {'bbox_xyxy': list(item['xyxy']), 'confidence': conf}
+    return active
+
+
+def _step_mm_red_and_evidence(
+    mm_red, alert_engine, *, safe_beh, beh_tids, tracked_objs,
+    lookup_fresh, proactive_scanned_tids, now, frame_id, cv2_mod, run_dir,
+    raw_frame, elapsed_ms, names, source, source_mode, mirror_preview,
+    alert_snap, model_warning=None, cpu_gov_state=None, proactive_active=False,
+):
+    if mm_red is None:
+        return []
+    scanned_tids = [str(t) for t in (proactive_scanned_tids or ()) if t]
+    active_pairs = _collect_mm_red_active_pairs(
+        safe_beh, beh_tids, tracked_objs,
+        include_all_phones=bool(lookup_fresh), proactive_phone_tids=scanned_tids,
+    )
+    eval_classes = list(DEFAULT_ALERTABLE_CLASSES)
+    extra_pairs = None
+    if lookup_fresh:
+        eval_classes.append('cell phone')
+    elif scanned_tids:
+        extra_pairs = [(tid, 'cell phone') for tid in scanned_tids]
+    events = mm_red.update(
+        active_pairs, now=now, frame_id=frame_id,
+        evaluated_classes=eval_classes, extra_evaluated_pairs=extra_pairs,
+    )
+    if events and alert_engine.config['save_alert_evidence'] and run_dir is not None and hasattr(raw_frame, 'copy'):
+        cv2_use = import_module('cv2') if cv2_mod is None else cv2_mod
+        if hasattr(cv2_use, 'imwrite'):
+            hud_img = _render_evidence_hud(
+                raw_frame, safe_beh, tracked_objs, elapsed_ms,
+                names=names, source_mode=source_mode, alert_snap=alert_snap,
+                behavior_track_ids=beh_tids, model_warning=model_warning,
+                mm_red_status=mm_red.get_hud_status(now),
+                cpu_gov_state=cpu_gov_state, proactive_active=proactive_active,
+            )
+            for ev in events:
+                ev_rec = save_alert_evidence_pair(
+                    cv2_use, run_dir, raw_frame, hud_img, ev,
+                    frame_id=frame_id, source=source, source_mode=source_mode,
+                    mirror_preview=mirror_preview, evidence_frame_source='confirm_frame',
+                )
+                mm_red.attach_evidence_record(ev['alert_id'], ev_rec)
+    return events
+
+
+def _collect_proactive_seat_tracks(tracker, cached_persons, cached_stamp, now):
+    if tracker is not None:
+        active = tracker.get_active_tracks()
+        if active:
+            return active
+    if cached_stamp is not None and (now - cached_stamp) <= ROI_PERSON_CACHE_MAX_AGE:
+        out = []
+        for idx, item in enumerate(cached_persons or ()):
+            if isinstance(item, dict) and item.get('xyxy') is not None:
+                tid = str(item['track_id']) if item.get('track_id') else f'S{idx + 1}'
+                out.append({'track_id': tid, 'xyxy': list(item['xyxy'])})
+        return out
+    return []
+
+
+def _build_wave6_session_blocks(state):
+    mm_red = state.get('mm_red')
+    sched = state.get('proactive_scheduler')
+    gov = state.get('cpu_governor')
+    veto_on = bool(state.get('paper_veto_enabled', False))
+    veto_all = int(state.get('paper_vetoed_all_paths', 0))
+    pro_calls = int(state.get('proactive_crop_calls', 0))
+    pro_block = (
+        {**sched.summary(), 'paper_veto_enabled': veto_on, 'paper_vetoed_all_paths': veto_all, 'proactive_crop_calls': pro_calls}
+        if sched is not None
+        else {'enabled': False, 'paper_veto_enabled': veto_on, 'paper_vetoed_all_paths': veto_all, 'proactive_crop_calls': 0}
+    )
+    return {
+        'mm_red': (mm_red.summary() if mm_red is not None else {'enabled': False}),
+        'proactive_desk': pro_block,
+        'cpu_governor': (gov.summary() if gov is not None else {'enabled': False}),
+    }
+
+
+def _render_evidence_hud(
+    raw_frame, safe_boxes, safe_objects, elapsed_ms, *,
+    names, source_mode, alert_snap, behavior_track_ids, model_warning,
+    mm_red_status=None, cpu_gov_state=None, proactive_active=False,
+):
+    ev_match = {
+        'matched': True, 'exact_match': True, 'reason': 'exact_match',
+        'age_seconds': 0.0, 'frame_lag': 0, 'boxes': safe_boxes,
+        'elapsed_ms': float(elapsed_ms), 'object_boxes': safe_objects,
+    }
+    if behavior_track_ids is not None:
+        ev_match['behavior_track_ids'] = behavior_track_ids
+    return draw_frame_overlay(
+        raw_frame, ev_match, names=names, ai_ms=elapsed_ms,
+        source_mode=source_mode, alert_state=alert_snap, object_boxes=safe_objects,
+        behavior_track_ids=behavior_track_ids, model_warning=model_warning,
+        mm_red_status=mm_red_status, cpu_gov_state=cpu_gov_state, proactive_active=proactive_active,
+    )
+
+
+def _render_and_save_single_alert_evidence(
+    rec, alert_engine, alert_snap, *, cv2_mod, run_dir, raw_frame, frame_id,
+    safe_boxes, safe_objects, elapsed_ms, names, source, source_mode, mirror_preview,
+    behavior_track_ids, model_warning, peak_buffer, now, confirm_hud_cache,
+):
+    peak = None
+    if peak_buffer is not None:
+        key = _alert_evidence_key(alert_engine.per_person_tracking, rec['class_name'], rec.get('track_id'))
+        peak = peak_buffer.pop_peak(key, now=now)
+    if peak is not None and peak.get('frame_id') != frame_id and hasattr(peak.get('raw_frame'), 'copy'):
+        ev_raw = peak['raw_frame']
+        ev_fid = peak['frame_id']
+        ev_hud = _render_evidence_hud(
+            ev_raw, peak['safe_boxes'], peak['safe_objects'], peak['elapsed_ms'],
+            names=names, source_mode=source_mode, alert_snap=alert_snap,
+            behavior_track_ids=peak['behavior_track_ids'], model_warning=model_warning,
+        )
+        ev_source = 'peak_precapture'
+    else:
+        if confirm_hud_cache['hud'] is None:
+            confirm_hud_cache['hud'] = _render_evidence_hud(
+                raw_frame, safe_boxes, safe_objects, elapsed_ms,
+                names=names, source_mode=source_mode, alert_snap=alert_snap,
+                behavior_track_ids=behavior_track_ids, model_warning=model_warning,
+            )
+        ev_raw, ev_fid, ev_hud, ev_source = raw_frame, frame_id, confirm_hud_cache['hud'], 'confirm_frame'
+    ev_rec = save_alert_evidence_pair(
+        cv2_mod, run_dir, ev_raw, ev_hud, rec,
+        frame_id=ev_fid, source=source, source_mode=source_mode,
+        mirror_preview=mirror_preview, evidence_frame_source=ev_source,
+    )
+    alert_engine.attach_evidence_record(rec['alert_id'], ev_rec)
+
+
 def _persist_confirmed_alert_evidence(
     newly_confirmed, alert_engine, alert_snap, *,
     cv2_mod, run_dir, raw_frame, frame_id, safe_boxes, safe_objects,
     elapsed_ms, names, source, source_mode, mirror_preview=False,
+    behavior_track_ids=None, model_warning=None, peak_buffer=None, now=None,
 ):
     if (
         not newly_confirmed
@@ -512,22 +1036,16 @@ def _persist_confirmed_alert_evidence(
         or not hasattr(raw_frame, 'copy')
     ):
         return
-    ev_match = {
-        'matched': True, 'exact_match': True, 'reason': 'exact_match',
-        'age_seconds': 0.0, 'frame_lag': 0, 'boxes': safe_boxes,
-        'elapsed_ms': float(elapsed_ms), 'object_boxes': safe_objects,
-    }
-    hud_frame = draw_frame_overlay(
-        raw_frame, ev_match, names=names, ai_ms=elapsed_ms,
-        source_mode=source_mode, alert_state=alert_snap, object_boxes=safe_objects,
-    )
+    confirm_hud_cache = {'hud': None}
     for rec in newly_confirmed:
-        ev_rec = save_alert_evidence_pair(
-            cv2_mod, run_dir, raw_frame, hud_frame, rec,
-            frame_id=frame_id, source=source, source_mode=source_mode,
-            mirror_preview=mirror_preview,
+        _render_and_save_single_alert_evidence(
+            rec, alert_engine, alert_snap, cv2_mod=cv2_mod, run_dir=run_dir,
+            raw_frame=raw_frame, frame_id=frame_id, safe_boxes=safe_boxes,
+            safe_objects=safe_objects, elapsed_ms=elapsed_ms, names=names,
+            source=source, source_mode=source_mode, mirror_preview=mirror_preview,
+            behavior_track_ids=behavior_track_ids, model_warning=model_warning,
+            peak_buffer=peak_buffer, now=now, confirm_hud_cache=confirm_hud_cache,
         )
-        alert_engine.attach_evidence_record(rec['alert_id'], ev_rec)
 
 
 def _normalize_offline_object_boxes(object_boxes, frame_shape):
@@ -543,14 +1061,36 @@ def _normalize_offline_object_boxes(object_boxes, frame_shape):
     return _sanitize_object_boxes(normalized, frame_shape)
 
 
+_ALERT_CONFIG_KEYS = (
+    'alert_confirm_frames', 'alert_confirm_seconds', 'alert_max_gap_frames',
+    'alert_release_frames', 'alert_cooldown_seconds', 'save_alert_evidence',
+    'alert_min_conf', 'object_confirm_frames', 'object_confirm_seconds',
+)
+
+
+def _merge_alert_config(cfg, alert_config):
+    merged = {}
+    for key in _ALERT_CONFIG_KEYS:
+        if key in (cfg or {}):
+            merged[key] = cfg[key]
+    if alert_config is not None:
+        nullable = ('alert_min_conf', 'object_confirm_frames', 'object_confirm_seconds')
+        for key, value in alert_config.items():
+            if value is not None or key in nullable:
+                merged[key] = value
+    return merged
+
+
 def _apply_offline_prediction(
     pred_out, frame, frame_id, stamp, frame_shape, elapsed_ms,
     temporal_filter, alert_engine, stats, latencies_ms, predictions, *,
-    object_boxes=None, run_dir=None, names=None, source_label='offline_frames',
+    object_boxes=None, fresh_stats_objects=None, object_evaluated=True, paper_evaluated=None,
+    run_dir=None, names=None, source_label='offline_frames',
     source_mode='offline_frames', mirror_preview=False, class_conf=None, base_conf=None,
+    tracker=None, peak_buffer=None, burst_ctrl=None, burst_was_active=False,
 ):
     if pred_out is None and object_boxes is None:
-        return alert_engine.get_alert_snapshot(stamp)
+        return alert_engine.get_alert_snapshot(stamp), None, []
     filtered_boxes, elapsed_val, pred_shape = [], elapsed_ms, frame_shape
     if pred_out is not None:
         if isinstance(pred_out, tuple) and len(pred_out) == 5:
@@ -571,19 +1111,39 @@ def _apply_offline_prediction(
         predictions.put(pred_tuple)
     safe_beh, _, _ = _sanitize_boxes(filtered_boxes, pred_shape)
     safe_obj = _normalize_offline_object_boxes(object_boxes, frame_shape)
-    _record_object_detections(stats, safe_obj)
-    newly, snap = alert_engine.evaluate_frame(safe_beh, now=stamp, object_boxes=safe_obj)
+    beh_tids, tracked_objs = _apply_tracking_step(tracker, safe_beh, safe_obj)
+    if tracker is not None and pred_out is not None:
+        predictions.put((pred_tuple[0], pred_tuple[1], pred_tuple[2], safe_beh, pred_tuple[4]))
+    stats_objs = tracked_objs if fresh_stats_objects is None else _normalize_offline_object_boxes(fresh_stats_objects, frame_shape)
+    _record_object_detections(stats, stats_objs)
+    resolved_paper_eval = object_evaluated if paper_evaluated is None else paper_evaluated
+    _record_fresh_peak_evidence(
+        peak_buffer, alert_engine, raw_frame=frame, frame_id=frame_id,
+        safe_boxes=safe_beh, safe_objects=tracked_objs, behavior_track_ids=beh_tids,
+        elapsed_ms=elapsed_val, now=stamp,
+        lookup_is_fresh=object_evaluated, paper_is_fresh=resolved_paper_eval,
+    )
+    newly, snap = alert_engine.evaluate_frame(
+        safe_beh, now=stamp, object_boxes=tracked_objs,
+        object_evaluated=object_evaluated, paper_evaluated=resolved_paper_eval,
+        behavior_track_ids=beh_tids, frame_id=frame_id,
+    )
+    _update_burst_post_eval(
+        burst_ctrl, snap, tracked_objs,
+        lookup_is_fresh=object_evaluated, burst_was_active=burst_was_active, now=stamp,
+    )
     if newly and alert_engine.config['save_alert_evidence'] and run_dir is not None:
         cv2_mod = import_module('cv2')
         _persist_confirmed_alert_evidence(
             newly, alert_engine, snap, cv2_mod=cv2_mod, run_dir=run_dir, raw_frame=frame,
-            frame_id=frame_id, safe_boxes=safe_beh, safe_objects=safe_obj, elapsed_ms=elapsed_val,
+            frame_id=frame_id, safe_boxes=safe_beh, safe_objects=tracked_objs, elapsed_ms=elapsed_val,
             names=names, source=source_label, source_mode=source_mode, mirror_preview=mirror_preview,
+            behavior_track_ids=beh_tids, peak_buffer=peak_buffer, now=stamp,
         )
-    return snap
+    return snap, beh_tids, tracked_objs
 
 
-def _object_predictor_accepts_imgsz(predictor):
+def _predictor_accepts_kwarg(predictor, kwarg_name):
     if predictor is None:
         return False
     try:
@@ -591,25 +1151,107 @@ def _object_predictor_accepts_imgsz(predictor):
     except (TypeError, ValueError):
         return False
     params = sig.parameters
-    return 'imgsz' in params or any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values())
+    return kwarg_name in params or any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values())
 
 
-def _build_offline_alert_engine(alert_config, object_predictor):
-    alertable = DEFAULT_ALERTABLE_CLASSES + (AUX_ALERTABLE_CLASSES if object_predictor is not None else ())
-    return AlertConfirmationEngine(alert_config=alert_config, alertable_classes=alertable)
+def _object_predictor_accepts_imgsz(predictor):
+    return _predictor_accepts_kwarg(predictor, 'imgsz')
+
+
+def _build_offline_alert_engine(
+    alert_config, object_predictor, *, per_person_tracking=False, paper_detector_enabled=False, on_suspect_dropped=None,
+):
+    aux = AUX_ALERTABLE_CLASSES if object_predictor is not None else ()
+    if paper_detector_enabled and SMALL_PAPER_CLASS not in aux:
+        aux = aux + (SMALL_PAPER_CLASS,)
+    return AlertConfirmationEngine(
+        alert_config=alert_config, alertable_classes=DEFAULT_ALERTABLE_CLASSES + aux,
+        per_person_tracking=per_person_tracking, on_suspect_dropped=on_suspect_dropped,
+    )
+
+
+def _init_offline_fast_state(
+    runtime_cfg, *, resolved_desk_roi, object_every_n_calls, paper_detector_enabled,
+    paper_config, paper_every_frame, fast_burst_enabled, desk_motion_trigger_enabled,
+    save_alert_evidence, wave6_config=None,
+):
+    raw_every_n = (
+        1 if (object_every_n_calls is None and 'object_every_n_calls' not in runtime_cfg)
+        else (runtime_cfg.get('object_every_n_calls', 1) if object_every_n_calls is None else object_every_n_calls)
+    )
+    resolved_every_n = require_number(raw_every_n, 'object_every_n_calls', min_val=1, integer=True)
+    paper_on = _resolve_optional_bool_flag(runtime_cfg, 'paper_detector_enabled', paper_detector_enabled)
+    paper_every = _resolve_optional_bool_flag(runtime_cfg, 'paper_every_frame', paper_every_frame)
+    fast_burst = _resolve_optional_bool_flag(runtime_cfg, 'fast_burst_enabled', fast_burst_enabled)
+    desk_motion_on = _resolve_optional_bool_flag(
+        runtime_cfg, 'desk_motion_trigger_enabled', desk_motion_trigger_enabled,
+    )
+    obj_conf = float(require_number(
+        runtime_cfg.get('object_conf', 0.25), 'object_conf',
+        min_val=0.0, max_val=1.0, min_inclusive=False, max_inclusive=False,
+    ))
+    w6_st = _init_wave6_runtime_state(runtime_cfg, wave6_config, base_every_n=resolved_every_n)
+    return {
+        'object_every_n_calls': resolved_every_n,
+        'object_conf': obj_conf,
+        'paper_detector_enabled': paper_on,
+        'paper_config': validate_paper_config(paper_config),
+        'paper_every_frame': paper_every,
+        'fast_burst_enabled': fast_burst,
+        'desk_motion_trigger_enabled': desk_motion_on,
+        'desk_motion': (DeskMotionTrigger(desk_roi=resolved_desk_roi) if desk_motion_on else None),
+        'burst_ctrl': (BurstVerifyController() if fast_burst else None),
+        'peak_buffer': (PeakEvidenceBuffer() if (fast_burst and save_alert_evidence) else None),
+        'transient_logger': (TransientSuspectLogger() if fast_burst else None),
+        'object_call_counter': 0,
+        'object_ai_calls': 0,
+        'paper_ai_calls': 0,
+        'burst_crop_calls': 0,
+        'burst_full_fallback_calls': 0,
+        'motion_triggered_object_calls': 0,
+        'roi_last_persons': [],
+        'roi_last_persons_stamp': None,
+        'last_lookup_boxes': [],
+        'last_lookup_shape': None,
+        'last_lookup_stamp': None,
+        'last_proactive_scanned_tids': [],
+        **w6_st,
+    }
 
 
 def _init_offline_state(
     frames_source, cfg, max_frame_lag, min_hits, filter_window, source_mode,
     alert_config, object_predictor, run_dir, write_session, *,
-    class_conf=None, object_imgsz=None, desk_roi=None, object_roi_crop=None,
+    class_conf=None, object_imgsz=None, desk_roi=None, object_roi_crop=None, track_persons=None,
+    object_every_n_calls=None, paper_detector_enabled=None, paper_config=None,
+    paper_every_frame=None, fast_burst_enabled=None, desk_motion_trigger_enabled=None,
+    wave6_config=None,
 ):
     runtime_cfg = dict(load_config('realtime')) if cfg is None else dict(cfg)
     lag_limit = _validate_max_frame_lag(runtime_cfg.get('max_frame_lag') if max_frame_lag is None else max_frame_lag)
     resolved_min_hits = runtime_cfg.get('min_hits', 1) if min_hits is None else min_hits
     resolved_window = runtime_cfg.get('filter_window', 4) if filter_window is None else filter_window
     temporal_filter = TemporalBehaviorFilter(min_hits=resolved_min_hits, window=resolved_window)
-    alert_engine = _build_offline_alert_engine(alert_config, object_predictor)
+    merged_alert_cfg = validate_alert_config(_merge_alert_config(runtime_cfg, alert_config))
+    resolved_desk_roi = parse_desk_roi(runtime_cfg.get('desk_roi') if desk_roi is None else desk_roi)
+    fast_st = _init_offline_fast_state(
+        runtime_cfg, resolved_desk_roi=resolved_desk_roi, object_every_n_calls=object_every_n_calls,
+        paper_detector_enabled=paper_detector_enabled, paper_config=paper_config,
+        paper_every_frame=paper_every_frame, fast_burst_enabled=fast_burst_enabled,
+        desk_motion_trigger_enabled=desk_motion_trigger_enabled,
+        save_alert_evidence=merged_alert_cfg['save_alert_evidence'], wave6_config=wave6_config,
+    )
+    raw_track = _resolve_optional_bool_flag(runtime_cfg, 'track_persons', track_persons)
+    if fast_st['seat_anchor_enabled'] and track_persons is not False:
+        raw_track = True
+    drop_cb = (
+        _make_suspect_drop_handler(fast_st['transient_logger'], fast_st['peak_buffer'], raw_track)
+        if (fast_st['transient_logger'] is not None or fast_st['peak_buffer'] is not None) else None
+    )
+    alert_engine = _build_offline_alert_engine(
+        merged_alert_cfg, object_predictor, per_person_tracking=raw_track,
+        paper_detector_enabled=fast_st['paper_detector_enabled'], on_suspect_dropped=drop_cb,
+    )
     resolved_class_conf = parse_class_conf(runtime_cfg.get('class_conf') if class_conf is None else class_conf)
     _, aux_class_conf = split_class_conf(resolved_class_conf)
     base_conf = float(runtime_cfg['conf']) if 'conf' in runtime_cfg else float(inference_options()['conf'])
@@ -618,10 +1260,7 @@ def _init_offline_state(
         None if raw_obj_imgsz is None
         else require_imgsz(raw_obj_imgsz, 'object_imgsz', message='object_imgsz must be a positive multiple of 32')
     )
-    resolved_desk_roi = parse_desk_roi(runtime_cfg.get('desk_roi') if desk_roi is None else desk_roi)
-    raw_roi_crop = runtime_cfg.get('object_roi_crop', False) if object_roi_crop is None else object_roi_crop
-    if type(raw_roi_crop) is not bool:
-        raise ValueError('object_roi_crop must be a boolean')
+    raw_roi_crop = _resolve_optional_bool_flag(runtime_cfg, 'object_roi_crop', object_roi_crop)
     is_video = isinstance(frames_source, (str, Path))
     resolved_source_mode = source_mode or ('backup_video' if is_video else 'offline_frames')
     source_path = on_e(frames_source) if is_video else None
@@ -635,25 +1274,293 @@ def _init_offline_state(
     )
     return {
         'runtime_cfg': runtime_cfg, 'lag_limit': lag_limit, 'temporal_filter': temporal_filter,
-        'alert_engine': alert_engine, 'is_video': is_video, 'source_mode': resolved_source_mode,
+        'alert_engine': alert_engine,
+        'tracker': _build_tracker_for_session(raw_track, seat_anchor_enabled=fast_st['seat_anchor_enabled']),
+        'is_video': is_video, 'source_mode': resolved_source_mode,
         'source_path': source_path, 'source_label': source_label, 'ev_run_dir': ev_run_dir, 'stats': stats,
         'class_conf': resolved_class_conf, 'aux_class_conf': aux_class_conf, 'base_conf': base_conf,
         'object_imgsz': resolved_obj_imgsz, 'obj_accepts_imgsz': _object_predictor_accepts_imgsz(object_predictor),
-        'desk_roi': resolved_desk_roi, 'object_roi_crop': raw_roi_crop,
+        'obj_accepts_conf': _predictor_accepts_kwarg(object_predictor, 'conf'),
+        'obj_accepts_classes': _predictor_accepts_kwarg(object_predictor, 'classes'),
+        'desk_roi': resolved_desk_roi, 'object_roi_crop': raw_roi_crop, **fast_st,
     }
 
 
-def _invoke_offline_object_predictor(object_predictor, st, frame, frame_id, stamp, frame_shape):
+def _invoke_offline_object_predictor(
+    object_predictor, st, frame, frame_id, stamp, frame_shape, *,
+    imgsz_override=None, conf_override=None, classes_override=None,
+):
     if object_predictor is None:
         return None
-    if st['object_imgsz'] is not None and st['obj_accepts_imgsz']:
-        obj_out = object_predictor(frame, frame_id, stamp, imgsz=st['object_imgsz'])
-    else:
-        obj_out = object_predictor(frame, frame_id, stamp)
+    kw = {}
+    target_imgsz = st['object_imgsz'] if imgsz_override is None else imgsz_override
+    if target_imgsz is not None and st['obj_accepts_imgsz']:
+        kw['imgsz'] = target_imgsz
+    if conf_override is not None and st.get('obj_accepts_conf'):
+        kw['conf'] = conf_override
+    if classes_override is not None and st.get('obj_accepts_classes'):
+        kw['classes'] = list(classes_override)
+    obj_out = object_predictor(frame, frame_id, stamp, **kw)
     if obj_out is None:
         return None
     gated = filter_aux_objects_by_class_conf(obj_out, st['aux_class_conf'], fallback_conf=0.0)
     return filter_paper_boxes_by_desk_roi(gated, st['desk_roi'], frame_shape)
+
+
+def _invoke_offline_proactive_crops(object_predictor, st, frame, frame_id, stamp, frame_shape):
+    sched = st.get('proactive_scheduler')
+    if sched is None or object_predictor is None:
+        return [], []
+    gov = st.get('cpu_governor')
+    if gov is not None and not gov.get_state().get('allow_proactive_crop', True):
+        return [], []
+    tracks = _collect_proactive_seat_tracks(
+        st.get('tracker'), st.get('roi_last_persons'), st.get('roi_last_persons_stamp'), stamp,
+    )
+    if not tracks:
+        return [], []
+    mm_prog = st['mm_red'].get_hud_status(stamp)['track_max_progress'] if st.get('mm_red') is not None else None
+    seats = sched.select_seats(tracks, now=stamp, frame_shape=frame_shape, mm_red_progress=mm_prog)
+    if not seats:
+        return [], []
+    mapped, scanned_tids = [], []
+    for seat in seats:
+        rect = seat.get('crop_rect')
+        if not rect:
+            continue
+        scanned_tids.append(seat['track_id'])
+        rx1, ry1, rx2, ry2 = rect
+        crop = frame[ry1:ry2, rx1:rx2]
+        raw_crop = _invoke_offline_object_predictor(
+            object_predictor, st, crop, frame_id, stamp, (crop.shape[0], crop.shape[1]),
+            imgsz_override=DEFAULT_TORSO90_IMGSZ,
+            classes_override=[PROACTIVE_CELL_PHONE_CLASS_ID],
+        ) or []
+        phones_only = [
+            d for d in raw_crop
+            if isinstance(d, dict) and (
+                d.get('class_id') == PROACTIVE_CELL_PHONE_CLASS_ID
+                or str(d.get('class_name', '')).strip().lower() == 'cell phone'
+            )
+        ]
+        for box in map_burst_crop_boxes(phones_only, rect, frame_shape):
+            mapped.append({**box, 'class_id': PROACTIVE_CELL_PHONE_CLASS_ID, 'class_name': 'cell phone', 'track_id': seat['track_id']})
+    deduped = nms_roi_object_boxes(mapped)
+    kept, vetoed = _apply_paper_veto_filter(frame, deduped, enabled=st['paper_veto_enabled'])
+    st['proactive_crop_calls'] += 1
+    st['paper_vetoed_all_paths'] += vetoed
+    sched.record_outcome(phones_detected=len(kept), paper_vetoed=vetoed)
+    return kept, scanned_tids
+
+
+def _invoke_offline_burst_crops(object_predictor, st, frame, frame_id, stamp, frame_shape, seeds):
+    crops_rects = build_localized_burst_crop(frame_shape, seeds)
+    if not crops_rects:
+        return None
+    keep_conf = min(DEFAULT_HYSTERESIS_KEEP_CONF, st['object_conf'])
+    mapped = []
+    for rx1, ry1, rx2, ry2 in crops_rects:
+        crop = frame[ry1:ry2, rx1:rx2]
+        raw_crop = _invoke_offline_object_predictor(
+            object_predictor, st, crop, frame_id, stamp, (crop.shape[0], crop.shape[1]),
+            imgsz_override=st['burst_ctrl'].burst_imgsz, conf_override=keep_conf,
+        ) or []
+        non_person = [d for d in raw_crop if isinstance(d, dict) and str(d.get('class_name', '')).strip().lower() != 'person']
+        mapped.extend(map_burst_crop_boxes(non_person, [rx1, ry1, rx2, ry2], frame_shape))
+    deduped = nms_roi_object_boxes(mapped)
+    kept = apply_spatial_hysteresis(deduped, seeds, enter_conf=st['object_conf'], keep_conf=keep_conf)
+    if st['roi_last_persons_stamp'] is not None and (stamp - st['roi_last_persons_stamp']) <= ROI_PERSON_CACHE_MAX_AGE:
+        kept = list(st['roi_last_persons']) + kept
+    st['burst_crop_calls'] += 1
+    return kept
+
+
+def _collect_offline_paper_persons(st, fresh_persons, beh_boxes, stamp):
+    persons = list(fresh_persons) if fresh_persons is not None else []
+    if fresh_persons is None and st['roi_last_persons_stamp'] is not None and (
+        stamp - st['roi_last_persons_stamp']
+    ) <= ROI_PERSON_CACHE_MAX_AGE:
+        persons = list(st['roi_last_persons'])
+    if st['paper_every_frame']:
+        for item in beh_boxes or ():
+            if isinstance(item, (list, tuple)) and len(item) == 3:
+                persons.append(list(item[0]))
+    return persons
+
+
+def _finish_offline_paper_step(st, frame, stamp, frame_shape, beh_boxes, yolo_objs, *, object_predictor, lookup_fresh, scheduled, burst_active):
+    paper_on = st['paper_detector_enabled']
+    run_paper = paper_on and (st['paper_every_frame'] or lookup_fresh or (object_predictor is None and scheduled))
+    max_age = float(st['runtime_cfg']['max_detection_age_seconds'])
+    cached_lookup = (
+        list(st['last_lookup_boxes'])
+        if st['last_lookup_stamp'] is not None and st['last_lookup_shape'] == frame_shape and (stamp - st['last_lookup_stamp']) <= max_age
+        else []
+    )
+    if not run_paper:
+        if lookup_fresh:
+            return yolo_objs, yolo_objs, True, True, burst_active
+        has_staggered = object_predictor is not None and st['object_every_n_calls'] > 1
+        return (cached_lookup if has_staggered else None), [], False, False, burst_active
+    fresh_persons = (
+        [d for d in (yolo_objs or ()) if isinstance(d, dict) and str(d.get('class_name', '')).strip().lower() == 'person']
+        if lookup_fresh else None
+    )
+    paper_objs = detect_paper_sheets(
+        frame, person_boxes=_collect_offline_paper_persons(st, fresh_persons, beh_boxes, stamp),
+        object_boxes=(yolo_objs if lookup_fresh else None), config=st['paper_config'], desk_roi=st['desk_roi'],
+    )
+    st['paper_ai_calls'] += 1
+    if lookup_fresh:
+        non_paper = [d for d in yolo_objs if not (isinstance(d, dict) and normalize_paper_class_name(d.get('class_name')) is not None)]
+        combined = non_paper + paper_objs
+        return combined, combined, True, True, burst_active
+    return (cached_lookup + paper_objs), paper_objs, False, True, burst_active
+
+
+def _invoke_offline_aux_and_paper_step(object_predictor, st, frame, frame_id, stamp, frame_shape, beh_boxes):
+    st['last_proactive_scanned_tids'] = []
+    paper_on = st['paper_detector_enabled']
+    if object_predictor is None and not paper_on:
+        return None, None, True, None, False
+    call_idx = st['object_call_counter']
+    st['object_call_counter'] = call_idx + 1
+    motion_wake = False
+    if st['desk_motion'] is not None:
+        motion_wake = bool(st['desk_motion'].check(frame, stamp, desk_roi=st['desk_roi']).get('triggered'))
+    burst_ctrl = st['burst_ctrl']
+    burst_active = bool(burst_ctrl.is_active(stamp)) if burst_ctrl is not None else False
+    use_crop = bool(burst_ctrl.should_use_burst_crop(stamp)) if burst_active else False
+    gov = st.get('cpu_governor')
+    eff_every_n = gov.get_state()['effective_every_n'] if gov is not None else st['object_every_n_calls']
+    scheduled = (call_idx % eff_every_n == 0)
+    run_lookup = (object_predictor is not None) and (burst_active or scheduled or motion_wake)
+    yolo_objs, lookup_fresh = None, False
+    if run_lookup:
+        if burst_active and use_crop:
+            yolo_objs = _invoke_offline_burst_crops(
+                object_predictor, st, frame, frame_id, stamp, frame_shape, burst_ctrl.get_seeds(stamp),
+            )
+            if yolo_objs is None:
+                yolo_objs = _invoke_offline_object_predictor(object_predictor, st, frame, frame_id, stamp, frame_shape)
+                st['burst_full_fallback_calls'] += 1
+        else:
+            yolo_objs = _invoke_offline_object_predictor(object_predictor, st, frame, frame_id, stamp, frame_shape)
+            if burst_active:
+                st['burst_full_fallback_calls'] += 1
+            elif motion_wake and not scheduled:
+                st['motion_triggered_object_calls'] += 1
+        if yolo_objs is not None:
+            yolo_objs, vetoed = _apply_paper_veto_filter(frame, yolo_objs, enabled=st['paper_veto_enabled'])
+            st['paper_vetoed_all_paths'] += vetoed
+            lookup_fresh = True
+            st['object_ai_calls'] += 1
+            if not (burst_active and use_crop):
+                persons = [d for d in yolo_objs if isinstance(d, dict) and str(d.get('class_name', '')).strip().lower() == 'person']
+                st['roi_last_persons'], st['roi_last_persons_stamp'] = persons, stamp
+            non_paper = [d for d in yolo_objs if not (isinstance(d, dict) and normalize_paper_class_name(d.get('class_name')) is not None)]
+            st['last_lookup_boxes'], st['last_lookup_shape'], st['last_lookup_stamp'] = non_paper, frame_shape, stamp
+    elif object_predictor is not None and st.get('proactive_scheduler') is not None:
+        pro_phones, scanned_tids = _invoke_offline_proactive_crops(
+            object_predictor, st, frame, frame_id, stamp, frame_shape,
+        )
+        st['last_proactive_scanned_tids'] = scanned_tids
+        if pro_phones:
+            cached_persons = (
+                list(st['roi_last_persons'])
+                if st['roi_last_persons_stamp'] is not None and (stamp - st['roi_last_persons_stamp']) <= ROI_PERSON_CACHE_MAX_AGE
+                else []
+            )
+            yolo_objs = cached_persons + pro_phones
+            lookup_fresh = True
+            st['object_ai_calls'] += 1
+    return _finish_offline_paper_step(
+        st, frame, stamp, frame_shape, beh_boxes, yolo_objs,
+        object_predictor=object_predictor, lookup_fresh=lookup_fresh, scheduled=scheduled, burst_active=burst_active,
+    )
+
+
+def _run_offline_wave6_post_step(
+    st, *, frame, frame_id, stamp, match, beh_tids, tracked_objs,
+    lookup_fresh, elapsed_ms, names, alert_snap,
+):
+    gov = st.get('cpu_governor')
+    if gov is not None:
+        gov.update(elapsed_ms)
+    gov_state = gov.get_state() if gov is not None else None
+    proactive_on = st.get('proactive_scheduler') is not None
+    scanned_tids = st.get('last_proactive_scanned_tids') or []
+    mm_lookup_fresh = bool(lookup_fresh) and not scanned_tids
+    safe_beh = match['boxes'] if match['matched'] else []
+    evasive_events = _step_mm_red_and_evidence(
+        st.get('mm_red'), st['alert_engine'],
+        safe_beh=safe_beh, beh_tids=beh_tids, tracked_objs=tracked_objs,
+        lookup_fresh=mm_lookup_fresh, proactive_scanned_tids=scanned_tids,
+        now=stamp, frame_id=frame_id, cv2_mod=None, run_dir=st['ev_run_dir'],
+        raw_frame=frame, elapsed_ms=elapsed_ms, names=names,
+        source=st['source_label'], source_mode=st['source_mode'],
+        mirror_preview=bool(st['runtime_cfg'].get('mirror_preview', False)),
+        alert_snap=alert_snap, cpu_gov_state=gov_state, proactive_active=proactive_on,
+    )
+    mm_hud = st['mm_red'].get_hud_status(stamp) if st.get('mm_red') is not None else None
+    return evasive_events, mm_hud, gov_state, proactive_on
+
+
+def _run_offline_frame_step(
+    frame_id, stamp, frame, predictor, object_predictor, st, *,
+    predictions, latencies_ms, sim_fps, names, render, return_rendered, rendered_frames,
+):
+    frame_shape = (int(frame.shape[0]), int(frame.shape[1]))
+    st['stats']['frames_captured'] += 1
+    infer_start = time.monotonic()
+    pred_out = predictor(frame, frame_id, stamp)
+    raw_beh = pred_out[3] if (isinstance(pred_out, tuple) and len(pred_out) == 5) else pred_out
+    obj_out, fresh_stats_objs, lookup_fresh, paper_fresh, burst_active = _invoke_offline_aux_and_paper_step(
+        object_predictor, st, frame, frame_id, stamp, frame_shape, raw_beh,
+    )
+    elapsed_ms = (time.monotonic() - infer_start) * 1000.0
+    alert_snap, beh_tids, tracked_objs = _apply_offline_prediction(
+        pred_out, frame, frame_id, stamp, frame_shape, elapsed_ms,
+        st['temporal_filter'], st['alert_engine'], st['stats'], latencies_ms, predictions,
+        object_boxes=obj_out, fresh_stats_objects=fresh_stats_objs,
+        object_evaluated=lookup_fresh, paper_evaluated=paper_fresh,
+        run_dir=st['ev_run_dir'], names=names, source_label=st['source_label'],
+        source_mode=st['source_mode'], mirror_preview=bool(st['runtime_cfg'].get('mirror_preview', False)),
+        class_conf=st['class_conf'], base_conf=st['base_conf'], tracker=st['tracker'],
+        peak_buffer=st['peak_buffer'], burst_ctrl=st['burst_ctrl'], burst_was_active=burst_active,
+    )
+    match = match_prediction_to_frame(
+        frame_id, stamp, frame_shape, predictions.get(),
+        st['runtime_cfg']['max_detection_age_seconds'], max_frame_lag=st['lag_limit'],
+    )
+    if beh_tids is not None and match['matched'] and len(beh_tids) == len(match['boxes']):
+        match['behavior_track_ids'] = beh_tids
+    has_aux = (object_predictor is not None or st['paper_detector_enabled'])
+    if has_aux:
+        match['object_boxes'] = tracked_objs
+    _record_match_stats(st['stats'], match)
+    eff_ms = match['elapsed_ms'] if match.get('elapsed_ms') is not None else elapsed_ms
+    evasive_events, mm_hud, gov_state, proactive_on = _run_offline_wave6_post_step(
+        st, frame=frame, frame_id=frame_id, stamp=stamp, match=match,
+        beh_tids=beh_tids, tracked_objs=tracked_objs, lookup_fresh=lookup_fresh,
+        elapsed_ms=eff_ms, names=names, alert_snap=alert_snap,
+    )
+    hud = format_hud_text(match, fps=sim_fps, max_frame_lag=st['lag_limit'], source_mode=st['source_mode'])
+    if render:
+        canvas = draw_frame_overlay(
+            frame, match, names=names, fps=sim_fps, max_frame_lag=st['lag_limit'],
+            source_mode=st['source_mode'], alert_state=alert_snap,
+            object_boxes=(tracked_objs if has_aux else None),
+            mm_red_status=mm_hud, cpu_gov_state=gov_state, proactive_active=proactive_on,
+        )
+        st['stats']['frames_rendered'] += 1
+        if return_rendered:
+            rendered_frames.append(canvas)
+    rec = {**match, 'hud': hud, 'alert_state': alert_snap}
+    if st.get('mm_red') is not None:
+        rec['evasive_events'] = evasive_events
+        rec['mm_red_status'] = mm_hud
+    return rec
 
 
 def run_offline_frames(
@@ -661,51 +1568,32 @@ def run_offline_frames(
     min_hits=None, filter_window=None, frame_interval_seconds=0.04,
     render=True, write_session=True, run_dir=None, weights=None,
     return_rendered=False, source_mode=None, alert_config=None, object_predictor=None,
-    class_conf=None, object_imgsz=None, desk_roi=None, object_roi_crop=None,
+    class_conf=None, object_imgsz=None, desk_roi=None, object_roi_crop=None, track_persons=None,
+    object_every_n_calls=None, paper_detector_enabled=None, paper_config=None,
+    paper_every_frame=None, fast_burst_enabled=None, desk_motion_trigger_enabled=None,
+    wave6_config=None,
 ):
     """Run deterministic offline frame/video simulation without opening any hardware webcam."""
     st = _init_offline_state(
         frames_source, cfg, max_frame_lag, min_hits, filter_window,
         source_mode, alert_config, object_predictor, run_dir, write_session,
-        class_conf=class_conf, object_imgsz=object_imgsz, desk_roi=desk_roi, object_roi_crop=object_roi_crop,
+        class_conf=class_conf, object_imgsz=object_imgsz, desk_roi=desk_roi,
+        object_roi_crop=object_roi_crop, track_persons=track_persons,
+        object_every_n_calls=object_every_n_calls, paper_detector_enabled=paper_detector_enabled,
+        paper_config=paper_config, paper_every_frame=paper_every_frame,
+        fast_burst_enabled=fast_burst_enabled, desk_motion_trigger_enabled=desk_motion_trigger_enabled,
+        wave6_config=wave6_config,
     )
     predictions, latencies_ms, frame_records, rendered_frames = Latest(), [], [], []
     sim_fps = (1.0 / frame_interval_seconds) if frame_interval_seconds > 0 else 0.0
     started = time.monotonic()
 
     for frame_id, stamp, frame in _iter_offline_frames(frames_source, frame_interval_seconds):
-        frame_shape = (int(frame.shape[0]), int(frame.shape[1]))
-        st['stats']['frames_captured'] += 1
-        infer_start = time.monotonic()
-        pred_out = predictor(frame, frame_id, stamp)
-        obj_out = _invoke_offline_object_predictor(object_predictor, st, frame, frame_id, stamp, frame_shape)
-        alert_snap = _apply_offline_prediction(
-            pred_out, frame, frame_id, stamp, frame_shape, (time.monotonic() - infer_start) * 1000.0,
-            st['temporal_filter'], st['alert_engine'], st['stats'], latencies_ms, predictions,
-            object_boxes=obj_out, run_dir=st['ev_run_dir'], names=names,
-            source_label=st['source_label'], source_mode=st['source_mode'],
-            mirror_preview=bool(st['runtime_cfg'].get('mirror_preview', False)),
-            class_conf=st['class_conf'], base_conf=st['base_conf'],
-        )
-        match = match_prediction_to_frame(
-            frame_id, stamp, frame_shape, predictions.get(),
-            st['runtime_cfg']['max_detection_age_seconds'], max_frame_lag=st['lag_limit'],
-        )
-        safe_obj = _normalize_offline_object_boxes(obj_out, frame_shape) if obj_out is not None else []
-        if object_predictor is not None:
-            match['object_boxes'] = safe_obj
-        _record_match_stats(st['stats'], match)
-        hud = format_hud_text(match, fps=sim_fps, max_frame_lag=st['lag_limit'], source_mode=st['source_mode'])
-        if render:
-            canvas = draw_frame_overlay(
-                frame, match, names=names, fps=sim_fps, max_frame_lag=st['lag_limit'],
-                source_mode=st['source_mode'], alert_state=alert_snap,
-                object_boxes=(safe_obj if object_predictor is not None else None),
-            )
-            st['stats']['frames_rendered'] += 1
-            if return_rendered:
-                rendered_frames.append(canvas)
-        frame_records.append({**match, 'hud': hud, 'alert_state': alert_snap})
+        frame_records.append(_run_offline_frame_step(
+            frame_id, stamp, frame, predictor, object_predictor, st,
+            predictions=predictions, latencies_ms=latencies_ms, sim_fps=sim_fps,
+            names=names, render=render, return_rendered=return_rendered, rendered_frames=rendered_frames,
+        ))
 
     return _finalize_offline_result(
         st['stats'], latencies_ms, time.monotonic() - started, st['alert_engine'],
@@ -715,6 +1603,8 @@ def run_offline_frames(
         frame_records=frame_records, rendered_frames=rendered_frames,
         class_conf=st['class_conf'], object_imgsz=st['object_imgsz'],
         desk_roi=st['desk_roi'], object_roi_crop=st['object_roi_crop'],
+        tracker=st['tracker'], fast_observability=_build_fast_object_observability(st),
+        wave6_blocks=_build_wave6_session_blocks(st), mm_red=st.get('mm_red'),
     )
 
 
@@ -723,21 +1613,26 @@ def _finalize_offline_result(
     is_video, resolved_source_mode, source_path, source_label, runtime_cfg,
     weights, write_session, validated_run_dir, frame_records, rendered_frames,
     class_conf=None, object_imgsz=None, desk_roi=None, object_roi_crop=False,
+    tracker=None, fast_observability=None, wave6_blocks=None, mm_red=None,
 ):
     _finalize_timing_stats(stats, latencies_ms, total_seconds)
     run = session_path = ev_manifest = None
+    all_ev_records = alert_engine.get_evidence_records() + (mm_red.get_evidence_records() if mm_red is not None else [])
     if write_session:
         run = validated_run_dir if validated_run_dir is not None else new_run('realtime')
         run.mkdir(parents=True, exist_ok=True)
-    elif validated_run_dir is not None and alert_engine.get_evidence_records():
+    elif validated_run_dir is not None and all_ev_records:
         run = validated_run_dir
     if run is not None:
         ev_manifest = write_evidence_manifest(
-            run, alert_engine.get_evidence_records(),
+            run, all_ev_records,
             source=source_label, source_mode=resolved_source_mode,
             mirror_preview=bool(runtime_cfg.get('mirror_preview', False)),
         )
     alert_summary, confirmed_alerts = alert_engine.build_alert_summary(evidence_manifest_path=ev_manifest)
+    w6 = wave6_blocks if wave6_blocks is not None else {
+        'mm_red': {'enabled': False}, 'proactive_desk': {'enabled': False}, 'cpu_governor': {'enabled': False},
+    }
     stats.update(
         mode='offline_simulation', source_type='video_file' if is_video else 'frame_sequence',
         source_mode=resolved_source_mode, source=str(source_path) if source_path is not None else None,
@@ -751,6 +1646,9 @@ def _finalize_offline_result(
         object_imgsz=object_imgsz,
         desk_roi=desk_roi,
         object_roi_crop=bool(object_roi_crop),
+        person_tracking=(tracker.tracker_summary() if tracker is not None else {'enabled': False}),
+        fast_object_detection=(fast_observability if fast_observability is not None else {'enabled': False}),
+        **w6,
     )
     if write_session:
         session_path = run / 'session.json'
@@ -883,21 +1781,39 @@ def _resolve_object_runtime_opts(
     }
 
 
+def _init_fast_object_ctx(cfg, fast_config, *, resolved_desk_roi, save_alert_evidence):
+    fc = dict(fast_config or {})
+    paper_every = _resolve_optional_bool_flag(cfg, 'paper_every_frame', fc.get('paper_every_frame'))
+    fast_burst = _resolve_optional_bool_flag(cfg, 'fast_burst_enabled', fc.get('fast_burst_enabled'))
+    desk_motion_on = _resolve_optional_bool_flag(
+        cfg, 'desk_motion_trigger_enabled', fc.get('desk_motion_trigger_enabled'),
+    )
+    return {
+        'paper_every_frame': paper_every,
+        'fast_burst_enabled': fast_burst,
+        'desk_motion_trigger_enabled': desk_motion_on,
+        'desk_motion': (DeskMotionTrigger(desk_roi=resolved_desk_roi) if desk_motion_on else None),
+        'burst_ctrl': (BurstVerifyController() if fast_burst else None),
+        'peak_buffer': (PeakEvidenceBuffer() if (fast_burst and save_alert_evidence) else None),
+        'transient_logger': (TransientSuspectLogger() if fast_burst else None),
+        'paper_ai_calls': 0,
+        'burst_crop_calls': 0,
+        'burst_full_fallback_calls': 0,
+        'motion_triggered_object_calls': 0,
+        'last_lookup_boxes': [],
+        'last_lookup_shape': None,
+        'last_lookup_stamp': None,
+        'last_paper_boxes': [],
+    }
+
+
 def _build_session_alert_and_object_ctx(
     cfg, alert_config, *, object_model, object_weights_path, object_class_map,
     object_conf, object_every_n_calls, object_detector_mode, object_device_profile='exam_items',
     paper_detector_enabled=False, paper_config=None, object_imgsz=None, class_conf=None, options=None,
-    object_roi_crop=None, desk_roi=None,
+    object_roi_crop=None, desk_roi=None, track_persons=None, fast_config=None, wave6_config=None,
 ):
-    merged_alert = {}
-    for key in (
-        'alert_confirm_frames', 'alert_confirm_seconds', 'alert_max_gap_frames',
-        'alert_release_frames', 'alert_cooldown_seconds', 'save_alert_evidence', 'alert_min_conf',
-    ):
-        if key in cfg:
-            merged_alert[key] = cfg[key]
-    if alert_config is not None:
-        merged_alert.update({k: v for k, v in alert_config.items() if v is not None or k == 'alert_min_conf'})
+    merged_alert = validate_alert_config(_merge_alert_config(cfg, alert_config))
     resolved_map = dict(object_class_map) if object_class_map else {}
     alertable = _resolve_aux_alertable_classes(object_model, resolved_map, paper_detector_enabled)
     obj_runtime = _resolve_object_runtime_opts(
@@ -905,8 +1821,25 @@ def _build_session_alert_and_object_ctx(
         object_imgsz=object_imgsz, class_conf=class_conf, options=options,
         object_roi_crop=object_roi_crop, desk_roi=desk_roi,
     )
+    fast_ctx = _init_fast_object_ctx(
+        cfg, fast_config, resolved_desk_roi=obj_runtime['desk_roi'],
+        save_alert_evidence=merged_alert['save_alert_evidence'],
+    )
+    w6_ctx = _init_wave6_runtime_state(cfg, wave6_config, base_every_n=obj_runtime['object_every_n_calls'])
+    raw_track = _resolve_optional_bool_flag(cfg, 'track_persons', track_persons)
+    if w6_ctx['seat_anchor_enabled'] and track_persons is not False:
+        raw_track = True
+    drop_cb = (
+        _make_suspect_drop_handler(fast_ctx['transient_logger'], fast_ctx['peak_buffer'], raw_track)
+        if (fast_ctx['transient_logger'] is not None or fast_ctx['peak_buffer'] is not None) else None
+    )
     return {
-        'alert_engine': AlertConfirmationEngine(alert_config=merged_alert, alertable_classes=alertable),
+        'alert_engine': AlertConfirmationEngine(
+            alert_config=merged_alert, alertable_classes=alertable,
+            per_person_tracking=raw_track, on_suspect_dropped=drop_cb,
+        ),
+        'tracker': _build_tracker_for_session(raw_track, seat_anchor_enabled=w6_ctx['seat_anchor_enabled']),
+        'track_predictions': Latest(),
         'object_model': object_model,
         'object_weights_path': object_weights_path,
         'object_class_map': resolved_map,
@@ -926,6 +1859,8 @@ def _build_session_alert_and_object_ctx(
         'last_object_shape': None,
         'last_object_stamp': None,
         **obj_runtime,
+        **fast_ctx,
+        **w6_ctx,
     }
 
 
@@ -964,6 +1899,7 @@ def _init_session_context(
     object_conf=None, object_every_n_calls=None, object_detector_mode='off',
     object_device_profile='exam_items', paper_detector_enabled=False, paper_config=None,
     object_imgsz=None, class_conf=None, object_roi_crop=None, desk_roi=None,
+    track_persons=None, preset='default', model_warning=None, fast_config=None, wave6_config=None,
 ):
     cv2 = import_module('cv2') if cv2_module is None else cv2_module
     if hasattr(cv2, 'setNumThreads'):
@@ -982,7 +1918,8 @@ def _init_session_context(
         object_every_n_calls=object_every_n_calls, object_detector_mode=object_detector_mode,
         object_device_profile=object_device_profile, paper_detector_enabled=paper_detector_enabled,
         paper_config=paper_config, object_imgsz=object_imgsz, class_conf=class_conf, options=options,
-        object_roi_crop=object_roi_crop, desk_roi=desk_roi,
+        object_roi_crop=object_roi_crop, desk_roi=desk_roi, track_persons=track_persons,
+        fast_config=fast_config, wave6_config=wave6_config,
     )
     resolved_run_dir = inside_home(run_dir) if run_dir is not None else None
     camera, source_label, video_step, live_capture_step = _open_session_source(
@@ -999,6 +1936,7 @@ def _init_session_context(
         'lag_limit': lag_limit, 'temporal_filter': temporal_filter,
         'capture_clean_frames': capture_clean_frames, 'capture_interval': resolved_capture_interval,
         'loop_video': loop_video, 'video_step': video_step, 'live_capture_step': live_capture_step,
+        'preset': str(preset or 'default'), 'model_warning': model_warning,
         'title': window_title or (
             'Camera AI - VIDEO DEMO DU PHONG (5 hanh vi)' if is_backup_video
             else 'Camera AI - 5 hanh vi (ho tro giam thi)'
@@ -1061,9 +1999,19 @@ def _clear_aux_object_state(ctx):
         ctx['last_object_boxes'] = []
         ctx['last_object_shape'] = None
         ctx['last_object_stamp'] = None
+        ctx['last_lookup_boxes'] = []
+        ctx['last_lookup_shape'] = None
+        ctx['last_lookup_stamp'] = None
+        ctx['last_paper_boxes'] = []
         ctx['object_call_counter'] = 0
         ctx['roi_last_persons'] = []
         ctx['roi_last_persons_stamp'] = None
+    if ctx.get('desk_motion') is not None:
+        ctx['desk_motion'].reset_motion()
+    if ctx.get('burst_ctrl') is not None:
+        ctx['burst_ctrl'].reset_burst()
+    if ctx.get('peak_buffer') is not None:
+        ctx['peak_buffer'].clear()
     ctx['object_predictions'].put(None)
 
 
@@ -1083,7 +2031,7 @@ def _predict_aux_rois(ctx, frame, rois, obj_opts, *, cached_persons, cached_stam
     return deduped
 
 
-def _predict_aux_objects(ctx, frame, frame_shape, *, seed_boxes=None, stamp=0.0):
+def _predict_aux_objects(ctx, frame, frame_shape, *, seed_boxes=None, stamp=0.0, force_full_frame=False):
     obj_imgsz = ctx['object_imgsz'] if ctx.get('object_imgsz') is not None else ctx['options'].get('imgsz', 416)
     obj_opts = {
         'imgsz': obj_imgsz,
@@ -1097,7 +2045,7 @@ def _predict_aux_objects(ctx, frame, frame_shape, *, seed_boxes=None, stamp=0.0)
         aux_idx = ctx.get('object_ai_calls', 0)
         cached_persons = list(ctx.get('roi_last_persons') or ())
         cached_stamp = ctx.get('roi_last_persons_stamp')
-    if bool(ctx.get('object_roi_crop', False)) and (aux_idx % ROI_FULL_REFRESH_EVERY != 0):
+    if (not force_full_frame) and bool(ctx.get('object_roi_crop', False)) and (aux_idx % ROI_FULL_REFRESH_EVERY != 0):
         seeds = collect_roi_seeds(seed_boxes, cached_persons, frame_shape)
         rois = build_object_roi_rects(seeds, frame_shape)
         if rois:
@@ -1123,53 +2071,288 @@ def _predict_aux_objects(ctx, frame, frame_shape, *, seed_boxes=None, stamp=0.0)
     )
 
 
-def _execute_aux_and_paper_detectors(ctx, frame, frame_shape, *, seed_boxes=None, stamp=0.0):
+def _predict_burst_crops(ctx, frame, frame_shape, seeds, stamp):
+    crop_rects = build_localized_burst_crop(frame_shape, seeds)
+    if not crop_rects:
+        return None
+    enter_conf = float(ctx['object_conf'])
+    keep_conf = min(DEFAULT_HYSTERESIS_KEEP_CONF, enter_conf)
+    burst_imgsz = ctx['burst_ctrl'].burst_imgsz if ctx.get('burst_ctrl') is not None else DEFAULT_BURST_IMGSZ
+    crop_opts = {
+        'imgsz': burst_imgsz,
+        'conf': min(keep_conf, float(ctx.get('object_predict_conf', enter_conf))),
+        'iou': ctx['options'].get('iou', 0.45),
+        'classes': sorted(ctx['object_class_map']),
+        'device': 'cpu',
+        'verbose': False,
+    }
+    crops = [frame[ry1:ry2, rx1:rx2] for rx1, ry1, rx2, ry2 in crop_rects]
+    with offline():
+        results = ctx['object_model'].predict(source=crops, **crop_opts)
+    mapped = []
+    for res, rect in zip(results, crop_rects):
+        raw_crop = _extract_aux_object_boxes(res, ctx['object_class_map'])
+        non_person = [item for item in raw_crop if str(item.get('class_name', '')).strip().lower() != 'person']
+        mapped.extend(map_burst_crop_boxes(non_person, rect, frame_shape))
+    deduped = nms_roi_object_boxes(mapped)
+    kept = apply_spatial_hysteresis(deduped, seeds, enter_conf=enter_conf, keep_conf=keep_conf)
+    with ctx['object_state_lock']:
+        ctx['burst_crop_calls'] = ctx.get('burst_crop_calls', 0) + 1
+        cached_persons = list(ctx.get('roi_last_persons') or ())
+        cached_stamp = ctx.get('roi_last_persons_stamp')
+    if cached_stamp is not None and (stamp - cached_stamp) <= ROI_PERSON_CACHE_MAX_AGE:
+        kept = cached_persons + kept
+    return kept
+
+
+def _collect_live_paper_persons(ctx, fresh_yolo_persons, seed_boxes, stamp):
+    if fresh_yolo_persons is not None:
+        persons = list(fresh_yolo_persons)
+    else:
+        with ctx['object_state_lock']:
+            cached_persons = list(ctx.get('roi_last_persons') or ())
+            cached_stamp = ctx.get('roi_last_persons_stamp')
+        persons = (
+            cached_persons
+            if cached_stamp is not None and (stamp - cached_stamp) <= ROI_PERSON_CACHE_MAX_AGE
+            else []
+        )
+    if ctx.get('paper_every_frame'):
+        for item in seed_boxes or ():
+            if isinstance(item, (list, tuple)) and len(item) == 3:
+                persons.append(list(item[0]))
+    return persons
+
+
+def _execute_aux_and_paper_detectors(
+    ctx, frame, frame_shape, *, seed_boxes=None, stamp=0.0, force_full_frame=False, burst_seeds=None,
+):
     paper_on = bool(ctx.get('paper_detector_enabled', False))
     desk_roi = ctx.get('desk_roi')
-    yolo_objs = (
-        _predict_aux_objects(ctx, frame, frame_shape, seed_boxes=seed_boxes, stamp=stamp)
-        if ctx['object_model'] is not None else []
-    )
+    yolo_objs = []
+    if ctx['object_model'] is not None:
+        if burst_seeds is not None:
+            yolo_objs = _predict_burst_crops(ctx, frame, frame_shape, burst_seeds, stamp)
+            if yolo_objs is None:
+                yolo_objs = _predict_aux_objects(
+                    ctx, frame, frame_shape, seed_boxes=seed_boxes, stamp=stamp, force_full_frame=True,
+                )
+                with ctx['object_state_lock']:
+                    ctx['burst_full_fallback_calls'] = ctx.get('burst_full_fallback_calls', 0) + 1
+        else:
+            yolo_objs = _predict_aux_objects(
+                ctx, frame, frame_shape, seed_boxes=seed_boxes, stamp=stamp, force_full_frame=force_full_frame,
+            )
+    if ctx.get('object_model') is not None and yolo_objs:
+        yolo_objs, vetoed = _apply_paper_veto_filter(
+            frame, yolo_objs, enabled=bool(ctx.get('paper_veto_enabled', False)), cv2_module=ctx.get('cv2'),
+        )
+        if vetoed:
+            with ctx['object_state_lock']:
+                ctx['paper_vetoed_all_paths'] = ctx.get('paper_vetoed_all_paths', 0) + vetoed
     non_paper_objs, yolo_paper_raw = [], []
     for item in yolo_objs:
         if normalize_paper_class_name(item.get('class_name')) is not None:
             yolo_paper_raw.append(item)
         else:
             non_paper_objs.append(item)
-    person_boxes = [item for item in non_paper_objs if item.get('class_name') == 'person']
+    fresh_persons = [item for item in non_paper_objs if item.get('class_name') == 'person']
     if paper_on:
+        person_boxes = _collect_live_paper_persons(ctx, fresh_persons, seed_boxes, stamp)
         paper_objs = detect_paper_sheets(
             frame, person_boxes=person_boxes, object_boxes=yolo_objs,
             config=ctx.get('paper_config'), desk_roi=desk_roi, cv2_module=ctx.get('cv2'),
         )
+        with ctx['object_state_lock']:
+            ctx['paper_ai_calls'] = ctx.get('paper_ai_calls', 0) + 1
     else:
         paper_objs = filter_paper_boxes_by_desk_roi(
             extract_yolo_paper_boxes(yolo_paper_raw, frame_shape), desk_roi, frame_shape,
         )
+    safe_lookup = _sanitize_object_boxes(non_paper_objs, frame_shape)
+    safe_paper = _sanitize_object_boxes(paper_objs, frame_shape)
+    with ctx['object_state_lock']:
+        ctx['last_lookup_boxes'] = safe_lookup
+        ctx['last_lookup_shape'] = frame_shape
+        ctx['last_lookup_stamp'] = stamp
+        ctx['last_paper_boxes'] = safe_paper
     return _sanitize_object_boxes(non_paper_objs + paper_objs, frame_shape)
 
 
-def _run_aux_object_step(ctx, frame, frame_id, stamp, frame_shape, *, seed_boxes=None):
+def _run_paper_only_step(ctx, frame, frame_id, stamp, frame_shape, seed_boxes):
+    t0 = time.monotonic()
+    person_boxes = _collect_live_paper_persons(ctx, None, seed_boxes, stamp)
+    paper_objs = detect_paper_sheets(
+        frame, person_boxes=person_boxes, object_boxes=None,
+        config=ctx.get('paper_config'), desk_roi=ctx.get('desk_roi'), cv2_module=ctx.get('cv2'),
+    )
+    paper_ms = (time.monotonic() - t0) * 1000.0
+    safe_paper = _sanitize_object_boxes(paper_objs, frame_shape)
+    with ctx['object_state_lock']:
+        ctx['paper_ai_calls'] = ctx.get('paper_ai_calls', 0) + 1
+        ctx['last_paper_boxes'] = safe_paper
+        cached_lookup = list(ctx.get('last_lookup_boxes') or ())
+        cached_shape = ctx.get('last_lookup_shape')
+        cached_stamp = ctx.get('last_lookup_stamp')
+    with ctx['stats_lock']:
+        _record_object_detections(ctx['stats'], safe_paper)
+    max_age = float(ctx['cfg']['max_detection_age_seconds'])
+    fresh_lookup = (
+        cached_lookup
+        if cached_stamp is not None and cached_shape == frame_shape and (stamp - cached_stamp) <= max_age
+        else []
+    )
+    display_objs = _sanitize_object_boxes(fresh_lookup + safe_paper, frame_shape)
+    ctx['object_predictions'].put((frame_id, stamp, frame_shape, display_objs, paper_ms))
+    return display_objs, False, True, {'burst_used': False, 'motion_wake': False}
+
+
+def _predict_proactive_desk_crops(ctx, frame, frame_shape, stamp):
+    sched = ctx.get('proactive_scheduler')
+    if sched is None or ctx.get('object_model') is None:
+        return [], []
+    gov = ctx.get('cpu_governor')
+    if gov is not None and not gov.get_state().get('allow_proactive_crop', True):
+        return [], []
+    with ctx['object_state_lock']:
+        cached_persons = list(ctx.get('roi_last_persons') or ())
+        cached_stamp = ctx.get('roi_last_persons_stamp')
+    tracks = _collect_proactive_seat_tracks(ctx.get('tracker'), cached_persons, cached_stamp, stamp)
+    if not tracks:
+        return [], []
+    mm_red = ctx.get('mm_red')
+    mm_prog = mm_red.get_hud_status(stamp)['track_max_progress'] if mm_red is not None else None
+    seats = sched.select_seats(tracks, now=stamp, frame_shape=frame_shape, mm_red_progress=mm_prog)
+    if not seats:
+        return [], []
+    crop_opts = {
+        'imgsz': DEFAULT_TORSO90_IMGSZ,
+        'conf': ctx.get('object_predict_conf', ctx['object_conf']),
+        'iou': ctx['options'].get('iou', 0.45),
+        'classes': [PROACTIVE_CELL_PHONE_CLASS_ID],
+        'device': 'cpu',
+        'verbose': False,
+    }
+    phone_map = {PROACTIVE_CELL_PHONE_CLASS_ID: 'cell phone'}
+    crops, valid_seats = [], []
+    for seat in seats:
+        rect = seat.get('crop_rect')
+        if rect:
+            rx1, ry1, rx2, ry2 = rect
+            crops.append(frame[ry1:ry2, rx1:rx2])
+            valid_seats.append(seat)
+    if not crops:
+        return [], []
+    with offline():
+        results = ctx['object_model'].predict(source=crops, **crop_opts)
+    mapped, scanned_tids = [], []
+    for res, seat in zip(results, valid_seats):
+        scanned_tids.append(seat['track_id'])
+        raw_crop = _extract_aux_object_boxes(res, phone_map)
+        for box in map_burst_crop_boxes(raw_crop, seat['crop_rect'], frame_shape):
+            mapped.append({**box, 'class_id': PROACTIVE_CELL_PHONE_CLASS_ID, 'class_name': 'cell phone', 'track_id': seat['track_id']})
+    deduped = nms_roi_object_boxes(mapped)
+    gated = filter_aux_objects_by_class_conf(deduped, ctx.get('aux_class_conf'), fallback_conf=ctx['object_conf'])
+    kept, vetoed = _apply_paper_veto_filter(
+        frame, gated, enabled=bool(ctx.get('paper_veto_enabled', False)), cv2_module=ctx.get('cv2'),
+    )
+    with ctx['object_state_lock']:
+        ctx['proactive_crop_calls'] = ctx.get('proactive_crop_calls', 0) + 1
+        ctx['paper_vetoed_all_paths'] = ctx.get('paper_vetoed_all_paths', 0) + vetoed
+    sched.record_outcome(phones_detected=len(kept), paper_vetoed=vetoed)
+    return kept, scanned_tids
+
+
+def _run_live_proactive_step(ctx, frame, frame_id, stamp, frame_shape, seed_boxes, turn_now):
+    t0 = time.monotonic()
+    pro_phones, scanned_tids = _predict_proactive_desk_crops(ctx, frame, frame_shape, turn_now)
+    pro_ms = (time.monotonic() - t0) * 1000.0
+    paper_on = bool(ctx.get('paper_detector_enabled', False)) and bool(ctx.get('paper_every_frame', False))
+    if not pro_phones:
+        if paper_on:
+            objs, lf, pf, meta = _run_paper_only_step(ctx, frame, frame_id, stamp, frame_shape, seed_boxes)
+            return objs, lf, pf, {**meta, 'proactive_scanned_tids': scanned_tids}
+        return None, False, False, {'burst_used': False, 'motion_wake': False, 'proactive_scanned_tids': scanned_tids}
+    with ctx['object_state_lock']:
+        cached_persons = list(ctx.get('roi_last_persons') or ())
+        cached_stamp = ctx.get('roi_last_persons_stamp')
+        ctx['object_ai_calls'] = ctx.get('object_ai_calls', 0) + 1
+    fresh_persons = (
+        cached_persons
+        if cached_stamp is not None and (stamp - cached_stamp) <= ROI_PERSON_CACHE_MAX_AGE
+        else []
+    )
+    paper_objs, paper_fresh = [], False
+    if paper_on:
+        person_boxes = _collect_live_paper_persons(ctx, fresh_persons, seed_boxes, stamp)
+        paper_objs = detect_paper_sheets(
+            frame, person_boxes=person_boxes, object_boxes=pro_phones,
+            config=ctx.get('paper_config'), desk_roi=ctx.get('desk_roi'), cv2_module=ctx.get('cv2'),
+        )
+        with ctx['object_state_lock']:
+            ctx['paper_ai_calls'] = ctx.get('paper_ai_calls', 0) + 1
+            ctx['last_paper_boxes'] = _sanitize_object_boxes(paper_objs, frame_shape)
+        paper_fresh = True
+    safe_objs = _sanitize_object_boxes(fresh_persons + pro_phones + paper_objs, frame_shape)
+    with ctx['stats_lock']:
+        _record_object_detections(ctx['stats'], _sanitize_object_boxes(pro_phones + paper_objs, frame_shape))
+    ctx['object_predictions'].put((frame_id, stamp, frame_shape, safe_objs, pro_ms))
+    meta = {'burst_used': False, 'motion_wake': False, 'proactive_scanned_tids': scanned_tids, 'proactive_used': True}
+    return safe_objs, True, paper_fresh, meta
+
+
+def _run_aux_object_step_detailed(ctx, frame, frame_id, stamp, frame_shape, *, seed_boxes=None, ai_now=None):
     obj_model = ctx['object_model']
     paper_on = bool(ctx.get('paper_detector_enabled', False))
     if obj_model is None and not paper_on:
-        return [], False
+        return [], False, False, {'burst_used': False, 'motion_wake': False}
+    turn_now = stamp if ai_now is None else ai_now
     with ctx['object_state_lock']:
         call_idx = ctx['object_call_counter']
         ctx['object_call_counter'] = call_idx + 1
-    if call_idx % ctx['object_every_n_calls'] == 0:
+    motion_wake = False
+    if ctx.get('desk_motion') is not None:
+        m_res = ctx['desk_motion'].check(frame, turn_now, desk_roi=ctx.get('desk_roi'), cv2_module=ctx.get('cv2'))
+        motion_wake = bool(m_res.get('triggered'))
+    burst_ctrl = ctx.get('burst_ctrl')
+    burst_active = bool(burst_ctrl.is_active(turn_now)) if (burst_ctrl is not None and obj_model is not None) else False
+    use_crop = bool(burst_ctrl.should_use_burst_crop(turn_now)) if burst_active else False
+    gov = ctx.get('cpu_governor')
+    eff_every_n = gov.get_state()['effective_every_n'] if gov is not None else ctx['object_every_n_calls']
+    scheduled = (call_idx % eff_every_n == 0)
+    run_yolo = (obj_model is not None) and (burst_active or scheduled or motion_wake)
+    if run_yolo or (obj_model is None and scheduled and not ctx.get('paper_every_frame')):
         t0 = time.monotonic()
-        safe_objs = _execute_aux_and_paper_detectors(ctx, frame, frame_shape, seed_boxes=seed_boxes, stamp=stamp)
+        burst_seeds = burst_ctrl.get_seeds(turn_now) if (burst_active and use_crop) else None
+        force_full = bool(burst_active and not use_crop)
+        safe_objs = _execute_aux_and_paper_detectors(
+            ctx, frame, frame_shape, seed_boxes=seed_boxes, stamp=stamp,
+            force_full_frame=force_full, burst_seeds=burst_seeds,
+        )
         obj_ms = (time.monotonic() - t0) * 1000.0
         with ctx['object_state_lock']:
             ctx['last_object_boxes'] = safe_objs
             ctx['last_object_shape'] = frame_shape
             ctx['last_object_stamp'] = stamp
             ctx['object_ai_calls'] += 1
+            if force_full:
+                ctx['burst_full_fallback_calls'] = ctx.get('burst_full_fallback_calls', 0) + 1
+            elif motion_wake and not scheduled and not burst_active:
+                ctx['motion_triggered_object_calls'] = ctx.get('motion_triggered_object_calls', 0) + 1
         with ctx['stats_lock']:
             _record_object_detections(ctx['stats'], safe_objs)
         ctx['object_predictions'].put((frame_id, stamp, frame_shape, safe_objs, obj_ms))
-        return safe_objs, True
+        paper_fresh = True if (paper_on or not ctx.get('paper_every_frame')) else False
+        return safe_objs, (obj_model is not None), paper_fresh, {'burst_used': burst_active, 'motion_wake': motion_wake}
+    pro_meta = {}
+    if obj_model is not None and ctx.get('proactive_scheduler') is not None:
+        pro_objs, pro_lf, pro_pf, pro_meta = _run_live_proactive_step(
+            ctx, frame, frame_id, stamp, frame_shape, seed_boxes, turn_now,
+        )
+        if pro_objs is not None:
+            return pro_objs, pro_lf, pro_pf, pro_meta
+    if paper_on and ctx.get('paper_every_frame'):
+        return _run_paper_only_step(ctx, frame, frame_id, stamp, frame_shape, seed_boxes)
     with ctx['object_state_lock']:
         cached_boxes = list(ctx['last_object_boxes'])
         cached_shape = ctx['last_object_shape']
@@ -1178,16 +2361,109 @@ def _run_aux_object_step(ctx, frame, frame_id, stamp, frame_shape, *, seed_boxes
     if cached_stamp is not None and cached_shape == frame_shape and (stamp - cached_stamp) <= max_age:
         safe_cached = _sanitize_object_boxes(cached_boxes, frame_shape)
         ctx['object_predictions'].put((frame_id, cached_stamp, frame_shape, safe_cached, 0.0))
-        return safe_cached, False
+        return safe_cached, False, False, {'burst_used': False, 'motion_wake': False, **pro_meta}
     ctx['object_predictions'].put(None)
-    return [], False
+    return [], False, False, {'burst_used': False, 'motion_wake': False, **pro_meta}
+
+
+def _run_aux_object_step(ctx, frame, frame_id, stamp, frame_shape, *, seed_boxes=None):
+    objs, lookup_fresh, paper_fresh, _ = _run_aux_object_step_detailed(
+        ctx, frame, frame_id, stamp, frame_shape, seed_boxes=seed_boxes,
+    )
+    return objs, (lookup_fresh or (ctx['object_model'] is None and paper_fresh))
+
+
+def _run_live_wave6_post_step(
+    ctx, *, frame, frame_id, safe_beh, beh_tids, tracked_objs,
+    lookup_fresh, step_meta, elapsed, eval_now, alert_snap,
+):
+    gov = ctx.get('cpu_governor')
+    if gov is not None:
+        gov.update(elapsed)
+    gov_state = gov.get_state() if gov is not None else None
+    proactive_on = ctx.get('proactive_scheduler') is not None
+    scanned_tids = step_meta.get('proactive_scanned_tids') or []
+    mm_lookup_fresh = bool(lookup_fresh) and not bool(step_meta.get('proactive_used'))
+    _step_mm_red_and_evidence(
+        ctx.get('mm_red'), ctx['alert_engine'],
+        safe_beh=safe_beh, beh_tids=beh_tids, tracked_objs=tracked_objs,
+        lookup_fresh=mm_lookup_fresh, proactive_scanned_tids=scanned_tids,
+        now=eval_now, frame_id=frame_id, cv2_mod=ctx.get('cv2'), run_dir=ctx.get('run'),
+        raw_frame=frame, elapsed_ms=elapsed, names=getattr(ctx['model'], 'names', NAMES),
+        source=ctx['source_label'], source_mode=ctx['source_mode'],
+        mirror_preview=bool(ctx['cfg'].get('mirror_preview', False)),
+        alert_snap=alert_snap, model_warning=ctx.get('model_warning'),
+        cpu_gov_state=gov_state, proactive_active=proactive_on,
+    )
+
+
+def _run_inference_frame_step(ctx, predictions, stats, frame_id, stamp, frame_shape, frame):
+    cfg, model, stats_lock = ctx['cfg'], ctx['model'], ctx['stats_lock']
+    predict_opts = ctx.get('predict_options', ctx['options'])
+    temporal_filter, latencies_ms = ctx['temporal_filter'], ctx['latencies_ms']
+    start = time.monotonic()
+    with offline():
+        result = model.predict(source=frame, **predict_opts)[0]
+    gated_boxes = filter_boxes_by_class_conf(
+        _extract_yolo_boxes(result), ctx.get('base_conf'), ctx.get('class_conf'),
+    )
+    boxes = temporal_filter.apply(gated_boxes)
+    ai_now = time.monotonic()
+    display_objs, lookup_fresh, paper_fresh, step_meta = _run_aux_object_step_detailed(
+        ctx, frame, frame_id, stamp, frame_shape, seed_boxes=boxes, ai_now=ai_now,
+    )
+    elapsed = (time.monotonic() - start) * 1000.0
+    safe_beh, _, _ = _sanitize_boxes(boxes, frame_shape)
+    beh_tids, tracked_objs = _apply_tracking_step(ctx.get('tracker'), safe_beh, display_objs)
+    if ctx.get('tracker') is not None:
+        ctx['track_predictions'].put((frame_id, stamp, frame_shape, beh_tids))
+        if tracked_objs:
+            obj_stamp = stamp if (lookup_fresh or paper_fresh) else (ctx.get('last_object_stamp') or stamp)
+            ctx['object_predictions'].put((frame_id, obj_stamp, frame_shape, tracked_objs, 0.0))
+    eval_now = time.monotonic()
+    eval_paper = paper_fresh if ctx.get('paper_every_frame') else (lookup_fresh or (ctx['object_model'] is None and paper_fresh))
+    _record_fresh_peak_evidence(
+        ctx.get('peak_buffer'), ctx['alert_engine'], raw_frame=frame, frame_id=frame_id,
+        safe_boxes=safe_beh, safe_objects=tracked_objs, behavior_track_ids=beh_tids,
+        elapsed_ms=elapsed, now=eval_now, lookup_is_fresh=lookup_fresh, paper_is_fresh=eval_paper,
+    )
+    newly, snap = ctx['alert_engine'].evaluate_frame(
+        safe_beh, now=eval_now,
+        object_boxes=(tracked_objs if (lookup_fresh or eval_paper) else None),
+        object_evaluated=lookup_fresh, paper_evaluated=eval_paper,
+        behavior_track_ids=beh_tids, frame_id=frame_id,
+    )
+    _update_burst_post_eval(
+        ctx.get('burst_ctrl'), snap, tracked_objs,
+        lookup_is_fresh=lookup_fresh, burst_was_active=bool(step_meta.get('burst_used')), now=eval_now,
+    )
+    _persist_confirmed_alert_evidence(
+        newly, ctx['alert_engine'], snap, cv2_mod=ctx['cv2'], run_dir=ctx['run'],
+        raw_frame=frame, frame_id=frame_id, safe_boxes=safe_beh, safe_objects=tracked_objs,
+        elapsed_ms=elapsed, names=getattr(model, 'names', NAMES),
+        source=ctx['source_label'], source_mode=ctx['source_mode'],
+        mirror_preview=bool(cfg.get('mirror_preview', False)),
+        behavior_track_ids=beh_tids, model_warning=ctx.get('model_warning'),
+        peak_buffer=ctx.get('peak_buffer'), now=eval_now,
+    )
+    _run_live_wave6_post_step(
+        ctx, frame=frame, frame_id=frame_id, safe_beh=safe_beh, beh_tids=beh_tids,
+        tracked_objs=tracked_objs, lookup_fresh=lookup_fresh, step_meta=step_meta,
+        elapsed=elapsed, eval_now=eval_now, alert_snap=snap,
+    )
+    with stats_lock:
+        stats['ai_calls'] += 1
+        stats['max_inference_ms'] = max(stats['max_inference_ms'], elapsed)
+        latencies_ms.append(elapsed)
+        _record_ai_detections(stats, boxes, frame_shape)
+        stats['temporal_filter'] = temporal_filter.summary()
+    published_boxes = safe_beh if ctx.get('tracker') is not None else boxes
+    predictions.put((frame_id, stamp, frame_shape, published_boxes, elapsed))
 
 
 def _inference_worker_loop(frames, predictions, stats, ctx):
     stop, paused_event, new_frame_event = ctx['stop'], ctx['paused_event'], ctx['new_frame_event']
-    cfg, model, stats_lock = ctx['cfg'], ctx['model'], ctx['stats_lock']
-    predict_opts = ctx.get('predict_options', ctx['options'])
-    temporal_filter, latencies_ms = ctx['temporal_filter'], ctx['latencies_ms']
+    cfg, stats_lock = ctx['cfg'], ctx['stats_lock']
     last_used_id = 0
     try:
         while not stop.is_set():
@@ -1201,41 +2477,13 @@ def _inference_worker_loop(frames, predictions, stats, ctx):
                 continue
             frame_id, stamp, frame_shape, frame = slot
             last_used_id = frame_id
-            start = time.monotonic()
-            if start - stamp > cfg['max_frame_age_seconds']:
+            if time.monotonic() - stamp > cfg['max_frame_age_seconds']:
                 with stats_lock:
                     stats['stale_frames_skipped'] += 1
                     stats['stale_drops'] += 1
                 continue
-            with offline():
-                result = model.predict(source=frame, **predict_opts)[0]
-            gated_boxes = filter_boxes_by_class_conf(
-                _extract_yolo_boxes(result), ctx.get('base_conf'), ctx.get('class_conf'),
-            )
-            boxes = temporal_filter.apply(gated_boxes)
-            display_objs, obj_is_fresh = _run_aux_object_step(ctx, frame, frame_id, stamp, frame_shape, seed_boxes=boxes)
-            elapsed = (time.monotonic() - start) * 1000.0
-            safe_beh, _, _ = _sanitize_boxes(boxes, frame_shape)
-            newly, snap = ctx['alert_engine'].evaluate_frame(
-                safe_beh, now=time.monotonic(),
-                object_boxes=(display_objs if obj_is_fresh else None),
-                object_evaluated=obj_is_fresh,
-            )
-            _persist_confirmed_alert_evidence(
-                newly, ctx['alert_engine'], snap, cv2_mod=ctx['cv2'], run_dir=ctx['run'],
-                raw_frame=frame, frame_id=frame_id, safe_boxes=safe_beh, safe_objects=display_objs,
-                elapsed_ms=elapsed, names=getattr(model, 'names', NAMES),
-                source=ctx['source_label'], source_mode=ctx['source_mode'],
-                mirror_preview=bool(cfg.get('mirror_preview', False)),
-            )
-            with stats_lock:
-                stats['ai_calls'] += 1
-                stats['max_inference_ms'] = max(stats['max_inference_ms'], elapsed)
-                latencies_ms.append(elapsed)
-                _record_ai_detections(stats, boxes, frame_shape)
-                stats['temporal_filter'] = temporal_filter.summary()
-            predictions.put((frame_id, stamp, frame_shape, boxes, elapsed))
-            stop.wait(cfg['ai_rest_seconds'])
+            _run_inference_frame_step(ctx, predictions, stats, frame_id, stamp, frame_shape, frame)
+            stop.wait(_compute_ai_rest_seconds(ctx, time.monotonic()))
     except Exception as exc:
         ctx['errors'].put(repr(exc))
         stop.set()
@@ -1282,6 +2530,13 @@ def _render_disconnected_step(ctx, ui):
         ctx['temporal_filter'].reset()
         ctx['alert_engine'].clear_state()
         _clear_aux_object_state(ctx)
+        if ctx.get('tracker') is not None:
+            ctx['tracker'].reset_tracks()
+            ctx['track_predictions'].put(None)
+        if ctx.get('mm_red') is not None:
+            ctx['mm_red'].clear_state()
+        if ctx.get('proactive_scheduler') is not None:
+            ctx['proactive_scheduler'].reset()
         with stats_lock:
             stats['disconnect_events'] += 1
             stats['last_disconnect_reason'] = 'Camera read timeout'
@@ -1312,6 +2567,22 @@ def _maybe_auto_capture_raw(ctx, ui, now, is_paused, active_frame):
         ui['last_auto_capture_at'], ui['last_auto_captured_fid'] = now, ui['frozen_frame_id']
 
 
+def _build_wave6_render_state(ctx, now):
+    mm_hud = ctx['mm_red'].get_hud_status(now) if ctx.get('mm_red') is not None else None
+    gov_state = ctx['cpu_governor'].get_state() if ctx.get('cpu_governor') is not None else None
+    proactive_on = ctx.get('proactive_scheduler') is not None
+    w6_key = (
+        (
+            mm_hud['active_alert'], mm_hud['top_track_id'], mm_hud['top_class_name'],
+            mm_hud['top_progress_pct'], mm_hud['alerts_total'],
+        )
+        if mm_hud is not None else None,
+        (gov_state['mode'], int(round(gov_state['ema_ai_ms']))) if gov_state is not None else None,
+        proactive_on,
+    )
+    return mm_hud, gov_state, proactive_on, w6_key
+
+
 def _render_active_step(ctx, ui, now, is_paused, since_capture):
     cfg, stats, stats_lock, cv2 = ctx['cfg'], ctx['stats'], ctx['stats_lock'], ctx['cv2']
     if ui['disconnected'] and since_capture <= cfg['disconnect_timeout_seconds']:
@@ -1337,14 +2608,18 @@ def _render_active_step(ctx, ui, now, is_paused, since_capture):
         ui['frozen_frame_id'], now, active_shape, obj_slot,
         cfg['max_detection_age_seconds'], max_frame_lag=ctx['lag_limit'],
     ) if (ctx['object_model'] is not None or ctx.get('paper_detector_enabled')) else None
+    beh_tids = _resolve_match_track_ids(ctx, match)
+    if beh_tids is not None:
+        match['behavior_track_ids'] = beh_tids
     alert_snap = ctx['alert_engine'].get_alert_snapshot(now)
+    mm_hud, gov_state, proactive_on, w6_key = _build_wave6_render_state(ctx, now)
     render_key = (
         ui['frozen_frame_id'], pred_slot[0] if pred_slot is not None else None,
         obj_slot[0] if obj_slot is not None else None,
         len(obj_boxes) if obj_boxes is not None else None, match['reason'],
-        is_paused, ui['snapshot_notice'],
+        is_paused, ui['snapshot_notice'], tuple(beh_tids) if beh_tids is not None else None,
         alert_snap['level'], alert_snap['primary_class'],
-        alert_snap['primary_hits'], alert_snap['confirmed_events_total'],
+        alert_snap['primary_hits'], alert_snap['confirmed_events_total'], w6_key,
     )
     if ui['last_rendered'] is not None and render_key == ui['last_render_key']:
         with stats_lock:
@@ -1363,6 +2638,8 @@ def _render_active_step(ctx, ui, now, is_paused, since_capture):
             fps=ui['fps'], max_frame_lag=ctx['lag_limit'], ai_fps=cur_ai_fps, ai_ms=cur_ai_ms,
             paused=is_paused, disconnected=False, source_mode=ctx['source_mode'],
             snapshot_notice=ui['snapshot_notice'], alert_state=alert_snap, object_boxes=obj_boxes,
+            behavior_track_ids=beh_tids, model_warning=ctx.get('model_warning'),
+            mm_red_status=mm_hud, cpu_gov_state=gov_state, proactive_active=proactive_on,
         )
         ui['last_rendered'], ui['last_render_key'] = rendered, render_key
         with stats_lock:
@@ -1381,8 +2658,15 @@ def _handle_ui_key(ctx, ui, key):
             ctx['paused_event'].clear()
             resumed_at = time.monotonic()
             if ui.get('paused_at') is not None:
-                ctx['alert_engine'].shift_pause_offset(resumed_at - ui['paused_at'])
+                pause_delta = resumed_at - ui['paused_at']
+                ctx['alert_engine'].shift_pause_offset(pause_delta)
+                if ctx.get('mm_red') is not None:
+                    ctx['mm_red'].shift_pause_offset(pause_delta)
                 ui['paused_at'] = None
+            if ctx.get('burst_ctrl') is not None:
+                ctx['burst_ctrl'].disarm()
+            if ctx.get('desk_motion') is not None:
+                ctx['desk_motion'].reset_motion()
             ctx['last_capture'].put(resumed_at)
         else:
             ctx['paused_event'].set()
@@ -1415,8 +2699,11 @@ def _write_session_manifests(ctx, run, cfg):
             'approved': False, 'training_accepted': False, 'annotation_origin': 'unlabeled_camera_capture',
             'count': len(ctx['raw_capture_records']), 'records': list(ctx['raw_capture_records']),
         })
+    all_ev = ctx['alert_engine'].get_evidence_records() + (
+        ctx['mm_red'].get_evidence_records() if ctx.get('mm_red') is not None else []
+    )
     ev_manifest = write_evidence_manifest(
-        run, ctx['alert_engine'].get_evidence_records(),
+        run, all_ev,
         source=ctx['source_label'], source_mode=ctx['source_mode'],
         mirror_preview=bool(cfg.get('mirror_preview', False)),
     )
@@ -1445,6 +2732,9 @@ def _build_final_session_payload(ctx, workers, stats, total_seconds, final_error
         'object_imgsz': ctx.get('object_imgsz'),
         'desk_roi': ctx.get('desk_roi'),
         'object_roi_crop': bool(ctx.get('object_roi_crop', False)),
+        'preset': ctx.get('preset', 'default'),
+        'pilot_checkpoint_warning': bool(ctx.get('model_warning')),
+        'person_tracking': (ctx['tracker'].tracker_summary() if ctx.get('tracker') is not None else {'enabled': False}),
         'object_detector': {
             'mode': ctx['object_detector_mode'],
             'device_profile': ctx['object_device_profile'],
@@ -1466,6 +2756,8 @@ def _build_final_session_payload(ctx, workers, stats, total_seconds, final_error
             'desk_roi': ctx.get('desk_roi'),
             'detections_per_class': dict(stats['paper_detections_per_class']),
         },
+        'fast_object_detection': _build_fast_object_observability(ctx),
+        **_build_wave6_session_blocks(ctx),
     }
 
 
@@ -1513,6 +2805,7 @@ def run_realtime_session(
     object_conf=None, object_every_n_calls=None, object_detector_mode='off',
     object_device_profile='exam_items', paper_detector_enabled=False, paper_config=None,
     object_imgsz=None, class_conf=None, object_roi_crop=None, desk_roi=None,
+    track_persons=None, preset='default', model_warning=None, fast_config=None, wave6_config=None,
 ):
     """Run live webcam or backup demo video session with pause, snapshot, disconnect banner, and safe cleanup."""
     ctx = _init_session_context(
@@ -1527,6 +2820,8 @@ def run_realtime_session(
         object_device_profile=object_device_profile, paper_detector_enabled=paper_detector_enabled,
         paper_config=paper_config, object_imgsz=object_imgsz, class_conf=class_conf,
         object_roi_crop=object_roi_crop, desk_roi=desk_roi,
+        track_persons=track_persons, preset=preset, model_warning=model_warning,
+        fast_config=fast_config, wave6_config=wave6_config,
     )
     workers = _spawn_session_workers(ctx)
     ui = {
@@ -1561,6 +2856,17 @@ def run_realtime_session(
     return result
 
 
+def _append_cli_wave6_args(p):
+    p.add_argument('--evasive-detector', choices=('on', 'off'), default=None, help='Enable Channel-2 MM-RED-3of4 periodic evasive burst detector (default: off)')
+    p.add_argument('--evasive-p0', type=float, default=None, help='MM-RED-3of4 null upper bound p0 in (0, 0.5) (default: 0.03)')
+    p.add_argument('--evasive-threshold-a', type=float, default=None, help='MM-RED-3of4 alert threshold A > 1.0 (default: 47424.0)')
+    p.add_argument('--evasive-g-ref', type=int, default=None, help='MM-RED-3of4 refractory clean frames g_ref >= 1 (default: 6)')
+    p.add_argument('--proactive-desk-crop', choices=('on', 'off'), default=None, help='Enable proactive G2_torso90@320 cell-phone-only (class 67) desk scan (default: off)')
+    p.add_argument('--paper-veto', choices=('on', 'off'), default=None, help='Enable HSV/Sobel bright-white-paper veto on low-conf cell phone detections (default: off)')
+    p.add_argument('--seat-anchor', choices=('on', 'off'), default=None, help='Enable seat-anchor EMA re-acquisition & nested containment dedupe on person tracker (default: off)')
+    p.add_argument('--cpu-budget-ms', type=float, default=None, help='Closed-loop EMA AI latency budget in ms (> 0) for CPU governor')
+
+
 def build_parser():
     import argparse
 
@@ -1581,11 +2887,16 @@ def build_parser():
     p.add_argument('--weights', default=None, help='Optional registered local .pt checkpoint on E:')
     p.add_argument('--alert-confirm-frames', type=int, default=None, help='AI hits required to confirm alert (>= 1, default: 3)')
     p.add_argument('--alert-confirm-seconds', type=float, default=None, help='Seconds sustained to confirm alert (>= 0, default: 1.0)')
+    p.add_argument('--object-confirm-frames', type=int, default=None, help='Optional AI hits required to confirm lookup_item/paper_suspect only (>= 1, default: inherit alert-confirm-frames)')
+    p.add_argument('--object-confirm-seconds', type=float, default=None, help='Optional seconds sustained to confirm lookup_item/paper_suspect only (>= 0, default: inherit alert-confirm-seconds)')
     p.add_argument('--alert-max-gap-frames', type=int, default=None, help='Max missed AI calls tolerated during SUSPECT (>= 0, default: 1)')
     p.add_argument('--alert-release-frames', type=int, default=None, help='Clean AI calls required to release CONFIRMED_ALERT (>= 1, default: 3)')
     p.add_argument('--alert-cooldown', type=float, default=None, help='Per-class cooldown seconds between confirmed alerts (>= 0, default: 5.0)')
     p.add_argument('--alert-min-conf', type=float, default=None, help='Optional confidence floor for alert escalation in (0, 1)')
     p.add_argument('--save-alert-evidence', action='store_true', help='Save paired raw + HUD JPEGs into alert_evidence/ on confirmed alerts')
+    p.add_argument('--no-save-alert-evidence', action='store_true', help='Explicitly disable alert evidence saving (overrides --preset recommended)')
+    p.add_argument('--preset', choices=PRESET_CHOICES, default=None, help='Optional realtime preset: default, recommended, exam_fast, or exam_research (Wave 6)')
+    p.add_argument('--track-persons', choices=('on', 'off'), default=None, help='Opt-in lightweight per-person IoU tracking (P1, P2, ...) for HUD and alert isolation (default: off)')
     p.add_argument('--object-detector', choices=('auto', 'on', 'off'), default=None, help='Auxiliary COCO exam lookup-item/person detector mode (default: auto)')
     p.add_argument('--device-profile', choices=OBJECT_DEVICE_PROFILES, default=None, help='Exam lookup-item profile: exam_items (phone+remote+book), exam_clean (phone+book, no remote), handheld (phone+remote), phone (default: exam_items)')
     p.add_argument('--object-classes', default=None, help='Optional comma-separated class IDs for auxiliary lookup-item detector (e.g. 0,65,67,73)')
@@ -1595,19 +2906,102 @@ def build_parser():
     p.add_argument('--object-every-n', type=int, default=None, help='Run auxiliary object detector every N AI calls (>= 1, default: 2)')
     p.add_argument('--object-roi-crop', choices=('on', 'off'), default=None, help='Opt-in person/desk ROI crop inference at imgsz=416 for auxiliary object detector (default: off)')
     p.add_argument('--paper-detector', choices=('on', 'off'), default=None, help='Detect exam paper + smaller extra paper slip (small_paper_suspect) on desk (default: off)')
+    p.add_argument('--paper-every-frame', choices=('on', 'off'), default=None, help='Run lightweight paper_monitor v3 on every AI turn decoupled from staggered YOLO (default: off)')
+    p.add_argument('--fast-burst', choices=('on', 'off'), default=None, help='Enable 320 localized burst verify + 0.18 spatial hysteresis + peak precapture + transient logger (default: off)')
+    p.add_argument('--desk-motion-trigger', choices=('on', 'off'), default=None, help='Wake staggered full@640 object scan immediately when desk-region motion is detected (default: off)')
     p.add_argument('--paper-max-ratio', type=float, default=None, help='Max area ratio of extra smaller sheet relative to exam paper in (0, 1) (default: 0.55)')
     p.add_argument('--desk-roi', default=None, help='Optional normalized desk ROI x1,y1,x2,y2 in [0,1] for paper detection (e.g. 0.05,0.40,0.95,1.0)')
+    _append_cli_wave6_args(p)
     return p
 
 
+def _validate_cli_wave6_args(a, cfg):
+    evasive_on = (
+        (a.evasive_detector == 'on') if getattr(a, 'evasive_detector', None) is not None
+        else bool(cfg.get('evasive_detector_enabled', False))
+    )
+    proactive_on = (
+        (a.proactive_desk_crop == 'on') if getattr(a, 'proactive_desk_crop', None) is not None
+        else bool(cfg.get('proactive_desk_crop_enabled', False))
+    )
+    paper_veto_on = (
+        (a.paper_veto == 'on') if getattr(a, 'paper_veto', None) is not None
+        else bool(cfg.get('paper_veto_enabled', False))
+    )
+    seat_anchor_on = (
+        (a.seat_anchor == 'on') if getattr(a, 'seat_anchor', None) is not None
+        else bool(cfg.get('seat_anchor_enabled', False))
+    )
+    raw_p0 = getattr(a, 'evasive_p0', None) if getattr(a, 'evasive_p0', None) is not None else cfg.get('evasive_p0')
+    raw_thr_a = (
+        getattr(a, 'evasive_threshold_a', None)
+        if getattr(a, 'evasive_threshold_a', None) is not None
+        else cfg.get('evasive_threshold_a')
+    )
+    raw_g_ref = getattr(a, 'evasive_g_ref', None) if getattr(a, 'evasive_g_ref', None) is not None else cfg.get('evasive_g_ref')
+    raw_budget = getattr(a, 'cpu_budget_ms', None) if getattr(a, 'cpu_budget_ms', None) is not None else cfg.get('cpu_budget_ms')
+    mm_in = {}
+    if raw_p0 is not None:
+        mm_in['p0_bound'] = raw_p0
+    if raw_thr_a is not None:
+        mm_in['threshold_a'] = raw_thr_a
+    if raw_g_ref is not None:
+        mm_in['g_ref'] = raw_g_ref
+    if evasive_on or mm_in:
+        mm_valid = validate_mm_red_config(mm_in or None)
+        raw_p0, raw_thr_a, raw_g_ref = mm_valid['p0_bound'], mm_valid['threshold_a'], mm_valid['g_ref']
+    cpu_budget_ms = None
+    if raw_budget is not None:
+        cpu_budget_ms = float(require_number(
+            raw_budget, 'cpu_budget_ms', min_val=0.0, min_inclusive=False,
+            message='--cpu-budget-ms must be a positive finite number',
+        ))
+    return {
+        'evasive_detector_enabled': evasive_on,
+        'evasive_p0': raw_p0,
+        'evasive_threshold_a': raw_thr_a,
+        'evasive_g_ref': raw_g_ref,
+        'proactive_desk_crop_enabled': proactive_on,
+        'paper_veto_enabled': paper_veto_on,
+        'seat_anchor_enabled': seat_anchor_on,
+        'cpu_budget_ms': cpu_budget_ms,
+    }
+
+
+def _validate_cli_fast_object_args(a, cfg):
+    paper_every = (
+        (a.paper_every_frame == 'on') if getattr(a, 'paper_every_frame', None) is not None
+        else bool(cfg.get('paper_every_frame', False))
+    )
+    fast_burst = (
+        (a.fast_burst == 'on') if getattr(a, 'fast_burst', None) is not None
+        else bool(cfg.get('fast_burst_enabled', False))
+    )
+    desk_motion_on = (
+        (a.desk_motion_trigger == 'on') if getattr(a, 'desk_motion_trigger', None) is not None
+        else bool(cfg.get('desk_motion_trigger_enabled', False))
+    )
+    return {
+        'paper_every_frame': paper_every,
+        'fast_burst_enabled': fast_burst,
+        'desk_motion_trigger_enabled': desk_motion_on,
+    }
+
+
 def _validate_cli_alert_and_object_args(a, cfg):
+    save_ev = (
+        False if getattr(a, 'no_save_alert_evidence', False)
+        else (True if a.save_alert_evidence else bool(cfg.get('save_alert_evidence', False)))
+    )
     raw_alert = {
         'alert_confirm_frames': a.alert_confirm_frames if a.alert_confirm_frames is not None else cfg.get('alert_confirm_frames', 3),
         'alert_confirm_seconds': a.alert_confirm_seconds if a.alert_confirm_seconds is not None else cfg.get('alert_confirm_seconds', 1.0),
+        'object_confirm_frames': getattr(a, 'object_confirm_frames', None) if getattr(a, 'object_confirm_frames', None) is not None else cfg.get('object_confirm_frames'),
+        'object_confirm_seconds': getattr(a, 'object_confirm_seconds', None) if getattr(a, 'object_confirm_seconds', None) is not None else cfg.get('object_confirm_seconds'),
         'alert_max_gap_frames': a.alert_max_gap_frames if a.alert_max_gap_frames is not None else cfg.get('alert_max_gap_frames', 1),
         'alert_release_frames': a.alert_release_frames if a.alert_release_frames is not None else cfg.get('alert_release_frames', 3),
         'alert_cooldown_seconds': a.alert_cooldown if a.alert_cooldown is not None else cfg.get('alert_cooldown_seconds', 5.0),
-        'save_alert_evidence': True if a.save_alert_evidence else bool(cfg.get('save_alert_evidence', False)),
+        'save_alert_evidence': save_ev,
         'alert_min_conf': a.alert_min_conf if a.alert_min_conf is not None else cfg.get('alert_min_conf'),
     }
     alert_cfg = validate_alert_config(raw_alert)
@@ -1640,11 +3034,18 @@ def _validate_cli_alert_and_object_args(a, cfg):
     paper_on = (a.paper_detector == 'on') if a.paper_detector is not None else bool(cfg.get('paper_detector_enabled', False))
     paper_ratio = a.paper_max_ratio if a.paper_max_ratio is not None else cfg.get('paper_max_small_ratio')
     paper_cfg = validate_paper_config({'paper_max_small_ratio': paper_ratio} if paper_ratio is not None else None)
+    track_persons = (
+        (a.track_persons == 'on') if getattr(a, 'track_persons', None) is not None
+        else bool(cfg.get('track_persons', False))
+    )
+    fast_cfg = _validate_cli_fast_object_args(a, cfg)
+    wave6_cfg = _validate_cli_wave6_args(a, cfg)
     return {
         'alert_cfg': alert_cfg, 'obj_mode': obj_mode, 'obj_weights': obj_weights,
         'obj_conf': obj_conf, 'obj_imgsz': obj_imgsz, 'obj_every_n': obj_every_n,
         'obj_roi_crop': obj_roi_crop, 'device_profile': device_profile, 'obj_classes': a.object_classes,
         'paper_on': paper_on, 'paper_cfg': paper_cfg, 'class_conf': class_conf, 'desk_roi': desk_roi,
+        'track_persons': track_persons, 'fast_cfg': fast_cfg, 'wave6_cfg': wave6_cfg,
     }
 
 
@@ -1684,7 +3085,7 @@ def main(argv=None):
         if not resolved_video.is_file():
             raise FileNotFoundError(f'Backup demo video not found: {resolved_video}')
 
-    cfg = load_config('realtime')
+    cfg, resolved_preset = apply_realtime_preset(load_config('realtime'), a.preset)
     if a.ai_rest is not None:
         ai_rest = require_number(a.ai_rest, 'ai_rest', min_val=0, message='--ai-rest must be a non-negative finite number')
         cfg = dict(cfg, ai_rest_seconds=float(ai_rest))
@@ -1697,6 +3098,9 @@ def main(argv=None):
 
     models_mod = import_module('core.models')
     model, path = models_mod.load_model(a.weights)
+    pilot_info = detect_pilot_checkpoint_warning(path)
+    if pilot_info['console_warning']:
+        print(pilot_info['console_warning'], file=sys.stderr)
     obj_model, obj_path, obj_map, resolved_obj_mode = _resolve_cli_object_detector(
         models_mod, mode=aux['obj_mode'], weights_path=aux['obj_weights'],
         device_profile=aux['device_profile'], object_classes=aux['obj_classes'],
@@ -1718,6 +3122,8 @@ def main(argv=None):
         object_detector_mode=resolved_obj_mode, object_device_profile=aux['device_profile'],
         paper_detector_enabled=aux['paper_on'], paper_config=aux['paper_cfg'],
         class_conf=aux['class_conf'], object_roi_crop=aux['obj_roi_crop'], desk_roi=aux['desk_roi'],
+        track_persons=aux['track_persons'], preset=resolved_preset, model_warning=pilot_info['hud_note'],
+        fast_config=aux['fast_cfg'], wave6_config=aux['wave6_cfg'],
     )
     stats = session['stats']
     if stats.get('error') or stats.get('worker_alive'):

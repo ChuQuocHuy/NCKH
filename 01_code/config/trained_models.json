@@ -219,5 +219,34 @@
     "init_weights_sha256": "247fba874e4f1b614d09e2f9c0582d015cc3395822a30e4044353dfa4a55eb87",
     "requires_manager_review": false,
     "quality_decision_path": "E:\\Mo_Hinh_Train\\01_code\\outputs\\finetune_experiment_20261205_155332_124777_UTC\\QUALITY_DECISION.json"
+  },
+  {
+    "id": "finetune_experiment_20261205_233011_475999_UTC",
+    "path": "E:\\Mo_Hinh_Train\\01_code\\models\\finetuned_811_train_20261205_233133_043839_UTC.pt",
+    "sha256": "5622203627e5cca05f262272c3e4daa3bc5eb820fcc208e1173189555bbae357",
+    "bytes": 5472794,
+    "loadable": true,
+    "compatible": true,
+    "task": "detect",
+    "nc": 5,
+    "names": [
+      "backwardMove",
+      "correctPosture",
+      "leftSideMove",
+      "passingNotes",
+      "rightSideMove"
+    ],
+    "origin": "external_pretrained_transfer_learning",
+    "parent_sha256": "3235b05ad368a4b9186a54327d079afb554fed700f96e46c6ecfc6fbb295c712",
+    "dataset": "E:\\Mo_Hinh_Train\\04_datasets\\clean\\curated_v4_upper_body_20261205_UTC\\data.yaml",
+    "validation_scope": "model-selection validation; not independent final test",
+    "quality_status": "QA_PASSED_VALIDATION_ONLY",
+    "quality_passed": true,
+    "release_approved": false,
+    "external_pretrained_used": true,
+    "init_weights_path": "E:\\Mo_Hinh_Train\\01_code\\models\\finetuned_712_train_20261205_155457_993959_UTC.pt",
+    "init_weights_sha256": "1abd3dc27d3039c611d7018360888338dd7804d76c302ed0720ea542a62a3cfe",
+    "requires_manager_review": false,
+    "quality_decision_path": "E:\\Mo_Hinh_Train\\01_code\\outputs\\finetune_experiment_20261205_233011_475999_UTC\\QUALITY_DECISION.json"
   }
 ]

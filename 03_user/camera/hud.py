@@ -70,13 +70,19 @@ _OBJECT_VI_LABELS = {
 }
 
 
-def _resolve_box_style(cls_name, cid, *, exact_match=True, alert_state=None, is_object=False):
+def _resolve_box_style(cls_name, cid, *, exact_match=True, alert_state=None, is_object=False, track_id=None):
     base_thick = 2 if exact_match else 1
     if alert_state is not None:
-        if cls_name in alert_state.get('confirmed_classes', ()):
-            return (20, 25, 215), (3 if exact_match else 2)
-        if cls_name in alert_state.get('suspect_classes', ()):
-            return (0, 175, 245), base_thick
+        if 'confirmed_tracks' in alert_state and track_id is not None:
+            if (track_id, cls_name) in alert_state.get('confirmed_tracks', ()):
+                return (20, 25, 215), (3 if exact_match else 2)
+            if (track_id, cls_name) in alert_state.get('suspect_tracks', ()):
+                return (0, 175, 245), base_thick
+        else:
+            if cls_name in alert_state.get('confirmed_classes', ()):
+                return (20, 25, 215), (3 if exact_match else 2)
+            if cls_name in alert_state.get('suspect_classes', ()):
+                return (0, 175, 245), base_thick
     if is_object:
         return _OBJECT_COLORS_BGR.get(cls_name, (235, 195, 50)), base_thick
     return _CLASS_COLORS_BGR.get(cid, (0, 200, 0)), base_thick
@@ -86,15 +92,18 @@ def _format_alert_badge_text(alert_state):
     if not isinstance(alert_state, dict):
         return None, None
     level = str(alert_state.get('level', 'NORMAL'))
+    tid = alert_state.get('primary_track_id')
     if level == 'CONFIRMED_ALERT':
         vi = alert_state.get('primary_label_vi') or 'Hanh vi'
+        subject = f'#{tid} {vi}' if tid else vi
         total = int(alert_state.get('confirmed_events_total', 1))
-        return level, f'CANH BAO XAC NHAN: {vi} (#{total})'
+        return level, f'CANH BAO XAC NHAN: {subject} (#{total})'
     if level == 'SUSPECT':
         vi = alert_state.get('primary_label_vi') or 'Hanh vi'
+        subject = f'#{tid} {vi}' if tid else vi
         hits = int(alert_state.get('primary_hits', 1))
         target = int(alert_state.get('confirm_frames_target', 3))
-        return level, f'THEO DOI: {vi} ({hits}/{target})'
+        return level, f'THEO DOI: {subject} ({hits}/{target})'
     return 'NORMAL', 'BINH THUONG'
 
 
@@ -128,12 +137,13 @@ def _class_vi_label(cid, names=None):
     return _class_label(NAMES if names is None else names, cid)
 
 
-def _format_box_label(cid, confidence, label_names=None, *, use_vi_labels=True):
+def _format_box_label(cid, confidence, label_names=None, *, use_vi_labels=True, track_id=None):
     if use_vi_labels and _uses_default_names(label_names):
         label = _class_vi_label(cid, label_names)
     else:
         label = _class_label(NAMES if label_names is None else label_names, cid)
-    return f'{label} {confidence * 100.0:.0f}%'
+    prefix = f'#{track_id} ' if track_id else ''
+    return f'{prefix}{label} {confidence * 100.0:.0f}%'
 
 
 def _pill_text_color_bgr(bg_bgr):
@@ -235,7 +245,7 @@ def _place_single_pill(
 def _compute_box_label_layout(
     cv2_mod, boxes, frame_w, frame_h, *,
     top_bar_h=0, bottom_top=None, label_names=None, use_vi_labels=True,
-    alert_state=None, object_boxes=None, exact_match=True,
+    alert_state=None, object_boxes=None, exact_match=True, behavior_track_ids=None,
 ):
     """Compute non-overlapping, top-HUD-safe, width-clamped label pill placements."""
     font = cv2_mod.FONT_HERSHEY_SIMPLEX
@@ -248,29 +258,34 @@ def _compute_box_label_layout(
         'max_pill_y': max(min_text_y + 4, effective_bottom - 2),
         'max_label_w': max(24, int(frame_w) - 12),
     }
+    tids = behavior_track_ids if isinstance(behavior_track_ids, (list, tuple)) else ()
     placed_rects, placements = [], []
-    for coords, cid, confidence in boxes or ():
+    for idx, (coords, cid, confidence) in enumerate(boxes or ()):
+        tid = tids[idx] if idx < len(tids) else None
         cls_name = _class_label(NAMES if label_names is None else label_names, cid)
-        raw_label = _format_box_label(cid, confidence, label_names, use_vi_labels=use_vi_labels)
-        color, thick = _resolve_box_style(cls_name, cid, exact_match=exact_match, alert_state=alert_state)
+        raw_label = _format_box_label(cid, confidence, label_names, use_vi_labels=use_vi_labels, track_id=tid)
+        color, thick = _resolve_box_style(cls_name, cid, exact_match=exact_match, alert_state=alert_state, track_id=tid)
         item = _place_single_pill(
             cv2_mod, coords, raw_label, color, thick,
             frame_w=frame_w, frame_h=frame_h, font=font, font_scale=font_scale,
-            limits=limits, placed_rects=placed_rects, meta={'cid': cid, 'confidence': confidence},
+            limits=limits, placed_rects=placed_rects, meta={'cid': cid, 'confidence': confidence, 'track_id': tid},
         )
         if item is not None:
             placements.append(item)
     for obj in object_boxes or ():
         cls_name = str(obj.get('class_name', 'object'))
         conf = float(obj.get('confidence', 0.0))
+        tid = obj.get('track_id')
         vi_name = _OBJECT_VI_LABELS.get(cls_name, cls_name)
+        prefix = f'#{tid} ' if tid else ''
         color, thick = _resolve_box_style(
-            cls_name, -1, exact_match=exact_match, alert_state=alert_state, is_object=True,
+            cls_name, -1, exact_match=exact_match, alert_state=alert_state, is_object=True, track_id=tid,
         )
         item = _place_single_pill(
-            cv2_mod, obj['xyxy'], f'{vi_name} {conf * 100.0:.0f}%', color, thick,
+            cv2_mod, obj['xyxy'], f'{prefix}{vi_name} {conf * 100.0:.0f}%', color, thick,
             frame_w=frame_w, frame_h=frame_h, font=font, font_scale=font_scale,
-            limits=limits, placed_rects=placed_rects, meta={'cid': obj.get('class_id'), 'confidence': conf, 'is_object': True},
+            limits=limits, placed_rects=placed_rects,
+            meta={'cid': obj.get('class_id'), 'confidence': conf, 'is_object': True, 'track_id': tid},
         )
         if item is not None:
             placements.append(item)
@@ -354,17 +369,20 @@ def _format_compact_hud_text(
     )
 
 
-def _summarize_behaviors(match_result, label_names, disconnected):
+def _summarize_behaviors(match_result, label_names, disconnected, behavior_track_ids=None):
     behavior_counts = {name: 0 for name in NAMES}
     behaviors, behaviors_vi = [], []
+    tids = behavior_track_ids if isinstance(behavior_track_ids, (list, tuple)) else ()
     if match_result.get('matched') and not disconnected:
-        for _, cid, confidence in match_result.get('boxes', []):
+        for idx, (_, cid, confidence) in enumerate(match_result.get('boxes', [])):
             cls_name = _class_label(label_names, cid)
             vi_name = _class_vi_label(cid, label_names)
+            tid = tids[idx] if idx < len(tids) else None
+            prefix = f'#{tid} ' if tid else ''
             if cls_name in behavior_counts:
                 behavior_counts[cls_name] += 1
-            behaviors.append(f'{cls_name} ({confidence * 100.0:.1f}%)')
-            behaviors_vi.append(f'{vi_name} ({confidence * 100.0:.0f}%)')
+            behaviors.append(f'{prefix}{cls_name} ({confidence * 100.0:.1f}%)')
+            behaviors_vi.append(f'{prefix}{vi_name} ({confidence * 100.0:.0f}%)')
     if disconnected:
         summary = 'Hanh vi: Mat tin hieu camera - tam an khung nhan dien'
     elif behaviors_vi:
@@ -380,10 +398,41 @@ def _summarize_behaviors(match_result, label_names, disconnected):
     return behavior_counts, behaviors, behaviors_vi, summary
 
 
+def _format_mm_red_text(mm_red_status):
+    if not isinstance(mm_red_status, dict) or not mm_red_status.get('enabled'):
+        return None
+    tid = mm_red_status.get('top_track_id')
+    vi = mm_red_status.get('top_label_vi')
+    subject = f'#{tid} {vi}' if (tid and vi) else (vi or (f'#{tid}' if tid else ''))
+    if mm_red_status.get('active_alert'):
+        badge = mm_red_status.get('alert_badge_text') or 'CHU KY LIEC (MM-RED)'
+        return f'{badge}: {subject}' if subject else str(badge)
+    pct = int(mm_red_status.get('top_progress_pct', 0))
+    if subject and pct > 0:
+        return f'E-PROC (MM-RED): {subject} [{pct}%]'
+    return f'E-PROC (MM-RED): Theo doi [{pct}%]'
+
+
+def _format_cpu_gov_text(cpu_gov_state, *, proactive_active=False):
+    parts = []
+    if isinstance(cpu_gov_state, dict):
+        mode = str(cpu_gov_state.get('mode', 'normal'))
+        tag = {'normal': 'OK', 'shed_proactive': 'SHED', 'throttled': 'THROT'}.get(mode, mode.upper())
+        ema = float(cpu_gov_state.get('ema_ai_ms', 0.0))
+        parts.append(f'CPU-GOV:{tag} {ema:.0f}ms')
+        if proactive_active:
+            p_tag = 'ON' if cpu_gov_state.get('allow_proactive_crop', True) else 'SHED'
+            parts.append(f'PROACTIVE:{p_tag}')
+    elif proactive_active:
+        parts.append('PROACTIVE:ON')
+    return ' | '.join(parts) if parts else None
+
+
 def format_status_panel(
     match_result, *, names=None, fps=0.0, max_frame_lag=None,
     ai_fps=None, ai_ms=None, paused=False, disconnected=False, source_mode=None, snapshot_notice=None,
-    alert_state=None, object_boxes=None,
+    alert_state=None, object_boxes=None, behavior_track_ids=None, model_warning=None,
+    mm_red_status=None, cpu_gov_state=None, proactive_active=False,
 ):
     """Build structured, non-accusatory HUD lines for display and deterministic testing."""
     label_names = NAMES if names is None else names
@@ -396,23 +445,30 @@ def format_status_panel(
     )
     hud_line = format_hud_text(match_result, source_mode=source_mode, **common)
     hud_compact = _format_compact_hud_text(match_result, **common)
+    resolved_tids = match_result.get('behavior_track_ids') if behavior_track_ids is None else behavior_track_ids
     behavior_counts, behaviors, behaviors_vi, behavior_summary = _summarize_behaviors(
-        match_result, label_names, disconnected,
+        match_result, label_names, disconnected, behavior_track_ids=resolved_tids,
     )
     alert_level, alert_badge = _format_alert_badge_text(alert_state)
     obj_vi = [
-        f"{_OBJECT_VI_LABELS.get(str(o.get('class_name', '')), o.get('class_name', ''))} ({float(o.get('confidence', 0.0)) * 100.0:.0f}%)"
+        f"{'#' + str(o['track_id']) + ' ' if o.get('track_id') else ''}"
+        f"{_OBJECT_VI_LABELS.get(str(o.get('class_name', '')), o.get('class_name', ''))} "
+        f"({float(o.get('confidence', 0.0)) * 100.0:.0f}%)"
         for o in (object_boxes or ())
     ] if not disconnected else []
     if obj_vi:
         behavior_summary = f"{behavior_summary} | Vat the: {', '.join(obj_vi[:3])}"
-    lines = [line for line in (source_badge, alert_badge, hud_compact, behavior_summary) if line]
+    warn_text = str(model_warning).strip() if model_warning else None
+    mm_red_line = _format_mm_red_text(mm_red_status)
+    cpu_gov_badge = _format_cpu_gov_text(cpu_gov_state, proactive_active=proactive_active)
+    lines = [line for line in (source_badge, warn_text, alert_badge, hud_compact, behavior_summary, mm_red_line, cpu_gov_badge) if line]
     if snapshot_notice:
         lines.append(str(snapshot_notice))
     lines.extend((CONTROLS_TEXT, DISCLAIMER_TEXT))
     return {
         'status': status_label, 'source_mode': source_mode, 'source_badge': source_badge,
-        'alert_level': alert_level, 'alert_badge': alert_badge,
+        'alert_level': alert_level, 'alert_badge': alert_badge, 'model_warning': warn_text,
+        'mm_red_line': mm_red_line, 'cpu_gov_badge': cpu_gov_badge,
         'hud_line': hud_line, 'hud_compact': hud_compact, 'behaviors': behaviors,
         'behaviors_vi': behaviors_vi, 'behavior_counts': behavior_counts,
         'object_detections_vi': obj_vi,
@@ -505,6 +561,28 @@ def _draw_alert_badge_pill(cv2_mod, canvas, panel, geom, *, w, left_pill_right):
         cv2_mod.rectangle(canvas, (1, geom['top_bar_h'] + 1), (w - 2, geom['bottom_top'] - 1), (20, 25, 215), 2)
 
 
+def _draw_model_warning_pill(cv2_mod, canvas, warning_text, *, w, left_pill_right, has_alert_badge):
+    if not warning_text:
+        return left_pill_right
+    x1 = left_pill_right + 6
+    reserve_right = 186 if has_alert_badge else 6
+    avail_w = (w - reserve_right) - x1
+    if avail_w < 54:
+        return left_pill_right
+    font = cv2_mod.FONT_HERSHEY_SIMPLEX
+    text = _fit_text_to_width(cv2_mod, warning_text, font, 0.38, 1, max(8, avail_w - 10))
+    if not text:
+        return left_pill_right
+    text_w = cv2_mod.getTextSize(text, font, 0.38, 1)[0][0]
+    x2 = min(w - reserve_right, x1 + text_w + 10)
+    if x2 <= x1 + 8:
+        return left_pill_right
+    bg = (0, 145, 225)
+    cv2_mod.rectangle(canvas, (x1, 4), (x2, 22), bg, -1)
+    cv2_mod.putText(canvas, text, (x1 + 5, 17), font, 0.38, _pill_text_color_bgr(bg), 1)
+    return x2
+
+
 def _draw_full_hud(cv2_mod, canvas, panel, geom, *, source_mode, snapshot_notice):
     h, w = int(canvas.shape[0]), int(canvas.shape[1])
     font = cv2_mod.FONT_HERSHEY_SIMPLEX
@@ -514,7 +592,7 @@ def _draw_full_hud(cv2_mod, canvas, panel, geom, *, source_mode, snapshot_notice
     _blend_hud_roi(cv2_mod, canvas, 0, min(top_bar_h + 1, h), 0.90 if source_mode == 'backup_video' else 0.82)
     _blend_hud_roi(cv2_mod, canvas, bottom_top, h, 0.92 if source_mode == 'backup_video' else 0.78)
 
-    has_top_badge = bool(panel['source_badge'] or panel.get('alert_badge'))
+    has_top_badge = bool(panel['source_badge'] or panel.get('alert_badge') or panel.get('model_warning'))
     y = 37 if has_top_badge else 17
     left_pill_right = 6
     if panel['source_badge']:
@@ -524,6 +602,10 @@ def _draw_full_hud(cv2_mod, canvas, panel, geom, *, source_mode, snapshot_notice
         left_pill_right = min(w - 6, 18 + badge_w)
         cv2_mod.rectangle(canvas, (6, 4), (left_pill_right, 22), badge_bg, -1)
         cv2_mod.putText(canvas, badge_text, (12, 17), font, 0.42, (255, 255, 255), 1)
+    left_pill_right = _draw_model_warning_pill(
+        cv2_mod, canvas, panel.get('model_warning'), w=w,
+        left_pill_right=left_pill_right, has_alert_badge=bool(panel.get('alert_badge')),
+    )
     _draw_alert_badge_pill(cv2_mod, canvas, panel, geom, w=w, left_pill_right=left_pill_right)
 
     status_colors = {STATUS_PAUSED: (0, 215, 255), STATUS_STALE: (80, 160, 255)}
@@ -551,10 +633,58 @@ def _draw_compact_hud(cv2_mod, canvas, panel):
         cv2_mod.putText(canvas, _fit_text_to_width(cv2_mod, panel['disclaimer_line'], font, 0.34, 1, small_w), (4, min(36, max(22, h - 4))), font, 0.34, (255, 255, 255), 1)
 
 
+def _draw_wave6_hud_strip(cv2_mod, canvas, panel, geom, *, mm_red_status, cpu_gov_state):
+    mm_line = panel.get('mm_red_line')
+    gov_line = panel.get('cpu_gov_badge')
+    if not mm_line and not gov_line:
+        return
+    w = int(canvas.shape[1])
+    y2 = geom['bottom_top'] - 2
+    y1 = y2 - 20
+    if y1 <= geom['top_bar_h'] + 4:
+        return
+    font = cv2_mod.FONT_HERSHEY_SIMPLEX
+    left_right = 6
+    if mm_line:
+        active_alert = bool(isinstance(mm_red_status, dict) and mm_red_status.get('active_alert'))
+        pct = int(mm_red_status.get('top_progress_pct', 0)) if isinstance(mm_red_status, dict) else 0
+        ratio = max(0.0, min(1.0, float(pct) / 100.0))
+        max_pill_w = max(80, int(w * 0.62) if gov_line else (w - 12))
+        text = _fit_text_to_width(cv2_mod, mm_line, font, 0.38, 1, max(24, max_pill_w - 14))
+        text_w = cv2_mod.getTextSize(text, font, 0.38, 1)[0][0]
+        pill_w = min(max_pill_w, max(120, text_w + 14))
+        px1, px2 = 6, min(w - 6, 6 + pill_w)
+        bg = (20, 35, 200) if active_alert else (26, 30, 38)
+        fill_bgr = (20, 45, 225) if active_alert else ((0, 185, 245) if pct >= 50 else (45, 165, 65))
+        cv2_mod.rectangle(canvas, (px1, y1), (px2, y2), bg, -1)
+        if not active_alert and ratio > 0.0:
+            bar_w = max(2, int(round((px2 - px1) * ratio)))
+            cv2_mod.rectangle(canvas, (px1, y2 - 3), (min(px2, px1 + bar_w), y2), fill_bgr, -1)
+        cv2_mod.rectangle(canvas, (px1, y1), (px2, y2), fill_bgr, 1)
+        fg = (255, 255, 255) if active_alert else ((0, 225, 255) if pct >= 50 else (235, 245, 235))
+        cv2_mod.putText(canvas, text, (px1 + 6, y2 - 6), font, 0.38, fg, 1)
+        left_right = px2 + 6
+    if gov_line:
+        avail_w = (w - 6) - left_right
+        if avail_w < 48:
+            return
+        text = _fit_text_to_width(cv2_mod, gov_line, font, 0.36, 1, max(16, avail_w - 10))
+        if not text:
+            return
+        text_w = cv2_mod.getTextSize(text, font, 0.36, 1)[0][0]
+        gx2 = w - 6
+        gx1 = max(left_right, gx2 - (text_w + 10))
+        mode = str(cpu_gov_state.get('mode', 'normal')) if isinstance(cpu_gov_state, dict) else 'normal'
+        gov_bg = (30, 95, 45) if mode == 'normal' else ((0, 130, 210) if mode == 'shed_proactive' else (25, 45, 185))
+        cv2_mod.rectangle(canvas, (gx1, y1), (gx2, y2), gov_bg, -1)
+        cv2_mod.putText(canvas, text, (gx1 + 5, y2 - 6), font, 0.36, _pill_text_color_bgr(gov_bg), 1)
+
+
 def draw_frame_overlay(
     frame, match_result, names=None, fps=0.0, max_frame_lag=None, *,
     ai_fps=None, ai_ms=None, paused=False, disconnected=False, source_mode=None, snapshot_notice=None,
-    alert_state=None, object_boxes=None,
+    alert_state=None, object_boxes=None, behavior_track_ids=None, model_warning=None,
+    mm_red_status=None, cpu_gov_state=None, proactive_active=False,
 ):
     """Draw matched boxes, source badge, status HUD, controls and disclaimer without mutating input."""
     import cv2
@@ -566,25 +696,33 @@ def draw_frame_overlay(
     h, w = int(canvas.shape[0]), int(canvas.shape[1])
     label_names = NAMES if names is None else names
     resolved_objects = match_result.get('object_boxes') if object_boxes is None else object_boxes
+    resolved_tids = match_result.get('behavior_track_ids') if behavior_track_ids is None else behavior_track_ids
     panel = format_status_panel(
         match_result, names=label_names, fps=fps, max_frame_lag=max_frame_lag,
         ai_fps=ai_fps, ai_ms=ai_ms, paused=paused, disconnected=disconnected,
         source_mode=source_mode, snapshot_notice=snapshot_notice,
         alert_state=alert_state, object_boxes=resolved_objects,
+        behavior_track_ids=resolved_tids, model_warning=model_warning,
+        mm_red_status=mm_red_status, cpu_gov_state=cpu_gov_state, proactive_active=proactive_active,
     )
     geom = _resolve_hud_bar_geometry(
-        h, w, has_source_badge=bool(panel['source_badge'] or panel.get('alert_badge')), source_mode=source_mode,
+        h, w,
+        has_source_badge=bool(panel['source_badge'] or panel.get('alert_badge') or panel.get('model_warning')),
+        source_mode=source_mode,
     )
+    has_wave6_strip = (not geom['compact_mode']) and bool(panel.get('mm_red_line') or panel.get('cpu_gov_badge'))
+    layout_bottom = (geom['bottom_top'] - 24) if has_wave6_strip else geom['bottom_top']
 
     placements = []
     beh_boxes = match_result['boxes'] if match_result['matched'] else []
     if beh_boxes or resolved_objects:
         placements = _compute_box_label_layout(
             cv2, beh_boxes, w, h,
-            top_bar_h=geom['top_bar_h'], bottom_top=geom['bottom_top'],
+            top_bar_h=geom['top_bar_h'], bottom_top=layout_bottom,
             label_names=label_names, use_vi_labels=True,
             alert_state=alert_state, object_boxes=resolved_objects,
             exact_match=bool(match_result.get('exact_match', True)),
+            behavior_track_ids=resolved_tids,
         )
         for item in placements:
             cx1, cy1, cx2, cy2 = item['box']
@@ -594,6 +732,10 @@ def draw_frame_overlay(
         _draw_compact_hud(cv2, canvas, panel)
     else:
         _draw_full_hud(cv2, canvas, panel, geom, source_mode=source_mode, snapshot_notice=snapshot_notice)
+        if has_wave6_strip:
+            _draw_wave6_hud_strip(
+                cv2, canvas, panel, geom, mm_red_status=mm_red_status, cpu_gov_state=cpu_gov_state,
+            )
 
     font = cv2.FONT_HERSHEY_SIMPLEX
     for item in placements:

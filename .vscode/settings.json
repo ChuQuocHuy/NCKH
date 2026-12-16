@@ -10,5 +10,33 @@
     "**/*.cache": true
   },
   "explorer.compactFolders": false,
-  "git.ignoreLimitWarning": true
+  "git.ignoreLimitWarning": true,
+  "files.watcherExclude": {
+    "**/.venv/**": true,
+    "**/.cache/**": true,
+    "**/.runtime/**": true,
+    "**/__pycache__/**": true,
+    "**/outputs/**": true,
+    "04_datasets/**": true,
+    "01_code/models/**": true
+  },
+  "search.exclude": {
+    "**/.venv/**": true,
+    "**/.cache/**": true,
+    "**/.runtime/**": true,
+    "**/__pycache__/**": true,
+    "**/outputs/**": true,
+    "04_datasets/**": true,
+    "01_code/models/**": true
+  },
+  "python.analysis.exclude": [
+    "**/.venv/**",
+    "**/.cache/**",
+    "**/.runtime/**",
+    "**/__pycache__/**",
+    "**/outputs/**",
+    "04_datasets/**",
+    "01_code/models/**"
+  ],
+  "python.analysis.diagnosticMode": "openFilesOnly"
 }

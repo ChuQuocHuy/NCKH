@@ -45,4 +45,5 @@ exit /b 2
 :usage
 echo Su dung: TRAIN_LAI_TU_DAU.cmd [--check ^| --status ^| --help]
 echo Khong tham so: luot moi tu epoch 1, khong resume; chi chay neu guard dat.
+echo [LEGACY] Launcher cu chi giu tuong thich; uu tien dung: 01_code\main.py finetune-run --help
 exit /b 0

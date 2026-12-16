@@ -28,4 +28,5 @@ exit /b %ERRORLEVEL%
 :help
 echo TRAIN_200_ANH.cmd [--check ^| --help]
 echo No argument: run one diagnostic fine-tuning trial on exactly 200 existing images.
+echo [LEGACY] Legacy diagnostic wrapper; prefer: 01_code\main.py finetune-run --help
 exit /b 0
